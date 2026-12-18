@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Modal } from './Modal';
-import { Quotation, Invoice, Business, Client } from '../../types';
+import { Quotation, Invoice, Business, Client, Language } from '../../types';
+import { pickLang } from '../../services/i18n';
 import {
   getPublicDocumentUrl,
   buildTelegramShareUrl,
@@ -33,6 +34,7 @@ interface ShareDocumentModalProps {
   onMarkedAsSent?: () => void;
   onNotify?: (message: string, type?: 'success' | 'error' | 'info') => void;
   title?: string;
+  lang?: Language;
 }
 
 export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
@@ -47,7 +49,9 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
   onMarkedAsSent,
   onNotify,
   title,
+  lang = 'en',
 }) => {
+  const tx = (en: string, km: string) => pickLang(lang, en, km);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
   const [isExporting, setIsExporting] = useState<'image' | 'pdf' | null>(null);
@@ -55,28 +59,42 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
   const docNumber = isInvoice
     ? (doc as Invoice).invoiceNumber
     : (doc as Quotation).quoteNumber;
-  const docLabel = isInvoice ? 'Invoice' : 'Quotation';
+  const docLabel = isInvoice ? tx('Invoice', 'វិក្កយបត្រ') : tx('Quotation', 'សម្រង់តម្លៃ');
   const publicUrl = getPublicDocumentUrl(doc.publicShareId, isInvoice);
-  const clientName = client?.contactPerson || client?.name || 'Client';
+  const clientName = client?.contactPerson || client?.name || tx('Client', 'អតិថិជន');
 
   const shareSummary = isInvoice
-    ? `Hello ${clientName},\n\nHere is your invoice ${docNumber} totaling $${doc.total.toFixed(
-        2
-      )}${
-        (doc as Invoice).outstandingBalance > 0
-          ? ` (Balance Due: $${(doc as Invoice).outstandingBalance.toFixed(2)})`
-          : ' (Paid)'
-      } from ${business.name}.\n\nView & pay online via ABA KHQR:\n${publicUrl}\n\nThank you!`
-    : `Hello ${clientName},\n\nHere is your quotation ${docNumber} totaling $${doc.total.toFixed(
-        2
-      )} from ${business.name}.\n\nYou can review, download, and accept or decline it online:\n${publicUrl}\n\nThank you!`;
+    ? tx(
+        `Hello ${clientName},\n\nHere is your invoice ${docNumber} totaling $${doc.total.toFixed(
+          2
+        )}${
+          (doc as Invoice).outstandingBalance > 0
+            ? ` (Balance Due: $${(doc as Invoice).outstandingBalance.toFixed(2)})`
+            : ' (Paid)'
+        } from ${business.name}.\n\nView & pay online:\n${publicUrl}\n\nThank you!`,
+        `សួស្តី ${clientName},\n\nនេះគឺជាវិក្កយបត្រ ${docNumber} ដែលមានទឹកប្រាក់សរុប $${doc.total.toFixed(
+          2
+        )}${
+          (doc as Invoice).outstandingBalance > 0
+            ? ` (នៅជំពាក់៖ $${(doc as Invoice).outstandingBalance.toFixed(2)})`
+            : ' (បានបង់រួច)'
+        } ពី ${business.name}។\n\nមើល និងទូទាត់តាមអ៊ីនធឺណិត៖\n${publicUrl}\n\nសូមអរគុណ!`
+      )
+    : tx(
+        `Hello ${clientName},\n\nHere is your quotation ${docNumber} totaling $${doc.total.toFixed(
+          2
+        )} from ${business.name}.\n\nYou can review, download, and accept or decline it online:\n${publicUrl}\n\nThank you!`,
+        `សួស្តី ${clientName},\n\nនេះគឺជាសម្រង់តម្លៃ ${docNumber} ដែលមានទឹកប្រាក់សរុប $${doc.total.toFixed(
+          2
+        )} ពី ${business.name}។\n\nអ្នកអាចពិនិត្យ ទាញយក និងយល់ព្រម ឬបដិសេធតាមអ៊ីនធឺណិត៖\n${publicUrl}\n\nសូមអរគុណ!`
+      );
 
-  const shortShareText = `${docLabel} ${docNumber} from ${business.name} — $${doc.total.toFixed(2)}`;
+  const shortShareText = `${docLabel} ${docNumber} - ${business.name} ($${doc.total.toFixed(2)})`;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(publicUrl).then(() => {
       setCopiedLink(true);
-      onNotify?.('Public link copied to clipboard!', 'success');
+      onNotify?.(tx('Public link copied to clipboard!', 'បានចម្លងតំណសាធារណៈ!'), 'success');
       setTimeout(() => setCopiedLink(false), 2200);
     });
   };
@@ -84,17 +102,19 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
   const handleCopyMessage = () => {
     navigator.clipboard.writeText(shareSummary).then(() => {
       setCopiedMessage(true);
-      onNotify?.('Message & link copied to clipboard!', 'success');
+      onNotify?.(tx('Message & link copied to clipboard!', 'បានចម្លងសារ និងតំណ!'), 'success');
       setTimeout(() => setCopiedMessage(false), 2200);
     });
   };
 
   const handleMessengerClick = () => {
-    // Copy full message + link automatically so user can immediately paste in Messenger chat
     navigator.clipboard.writeText(shareSummary).catch(() => {});
     onMarkedAsSent?.();
     onNotify?.(
-      'Link & summary copied — paste directly into your Messenger chat!',
+      tx(
+        'Link & summary copied — paste directly into your Messenger chat!',
+        'បានចម្លងតំណ និងសារ — សូមបិទភ្ជាប់ផ្ទាល់ក្នុង Messenger!'
+      ),
       'info'
     );
   };
@@ -105,7 +125,10 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
       documentElementRef?.current;
 
     if (!targetEl) {
-      onNotify?.('Open document preview first to attach a file.', 'info');
+      onNotify?.(
+        tx('Open document preview first to attach a file.', 'សូមបើកការមើលឯកសារជាមុនសិន ដើម្បីភ្ជាប់ឯកសារ។'),
+        'info'
+      );
       return;
     }
 
@@ -124,7 +147,6 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
         });
         onMarkedAsSent?.();
       } else {
-        // Fallback: download the file + copy share text
         const url = URL.createObjectURL(file);
         const a = window.document.createElement('a');
         a.href = url;
@@ -135,13 +157,19 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
         setTimeout(() => URL.revokeObjectURL(url), 5000);
         await navigator.clipboard.writeText(shareSummary).catch(() => {});
         onNotify?.(
-          `${file.name} downloaded & message copied — attach it directly in Telegram or Messenger!`,
+          tx(
+            `${file.name} downloaded & message copied — attach it directly in Telegram or Messenger!`,
+            `បានទាញយក ${file.name} និងចម្លងសារ — សូមភ្ជាប់វាក្នុង Telegram ឬ Messenger!`
+          ),
           'success'
         );
       }
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
-        onNotify?.('Unable to export file for sharing. Please try again.', 'error');
+        onNotify?.(
+          tx('Unable to export file for sharing. Please try again.', 'មិនអាចនាំចេញឯកសារសម្រាប់ចែករំលែកបានទេ។ សូមព្យាយាមម្តងទៀត។'),
+          'error'
+        );
       }
     } finally {
       setIsExporting(null);
@@ -152,15 +180,15 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={title || `Share ${docLabel}`}
-      subtitle={`${docNumber} • ${client?.name || 'Client Partner'} • $${doc.total.toFixed(2)}`}
+      title={title || tx(`Share ${docLabel}`, `ចែករំលែក${docLabel}`)}
+      subtitle={`${docNumber} • ${client?.name || tx('Client Partner', 'ដៃគូអតិថិជន')} • $${doc.total.toFixed(2)}`}
       maxWidth="lg"
     >
       <div className="space-y-4">
         {/* Public URL copy bar */}
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Public Client Link ({isInvoice ? '/inv/[token]' : '/q/[token]'})
+            {tx('Public Client Link', 'តំណសាធារណៈសម្រាប់អតិថិជន')} ({isInvoice ? '/inv/[token]' : '/q/[token]'})
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -177,12 +205,12 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
               {copiedLink ? (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Copied!</span>
+                  <span>{tx('Copied!', 'បានចម្លង!')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-4 h-4" />
-                  <span>Copy</span>
+                  <span>{tx('Copy', 'ចម្លង')}</span>
                 </>
               )}
             </button>
@@ -193,7 +221,7 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="text-xs font-bold text-slate-700">
-              Client Message Preview
+              {tx('Client Message Preview', 'មើលសារសម្រាប់អតិថិជនជាមុន')}
             </label>
             <button
               type="button"
@@ -205,7 +233,7 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
-              <span>{copiedMessage ? 'Copied!' : 'Copy Message'}</span>
+              <span>{copiedMessage ? tx('Copied!', 'បានចម្លង!') : tx('Copy Message', 'ចម្លងសារ')}</span>
             </button>
           </div>
           <textarea
@@ -219,7 +247,7 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
         {/* Direct Share to Telegram & Messenger & Email */}
         <div className="pt-2 border-t border-slate-100">
           <span className="block text-xs font-bold text-slate-700 mb-2">
-            Direct Share Channels
+            {tx('Direct Share Channels', 'បណ្តាញចែករំលែកផ្ទាល់')}
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <a
@@ -246,17 +274,20 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
 
             <a
               href={`mailto:${client?.email || ''}?subject=${encodeURIComponent(
-                `${docLabel} ${docNumber} from ${business.name}`
+                `${docLabel} ${docNumber} - ${business.name}`
               )}&body=${encodeURIComponent(shareSummary)}`}
               onClick={() => onMarkedAsSent?.()}
               className="px-3 py-2.5 bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-colors"
             >
               <Mail className="w-4 h-4" />
-              <span>Email</span>
+              <span>{tx('Email', 'អ៊ីមែល')}</span>
             </a>
           </div>
           <p className="text-[11px] text-slate-400 mt-1.5">
-            Messenger automatically copies the formatted link &amp; summary to your clipboard so you can paste straight into any conversation.
+            {tx(
+              'Messenger automatically copies the formatted link & summary to your clipboard so you can paste straight into any conversation.',
+              'Messenger នឹងចម្លងតំណ និងសារដោយស្វ័យប្រវត្តិ ដើម្បីឱ្យអ្នកអាចបិទភ្ជាប់ផ្ទាល់ទៅក្នុងការសន្ទនាណាមួយ។'
+            )}
           </p>
         </div>
 
@@ -265,7 +296,7 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
           <div className="pt-2 border-t border-slate-100">
             <span className="block text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
               <Share2 className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Send 1-Page A4 File (Image or PDF)</span>
+              <span>{tx('Send 1-Page A4 File (Image or PDF)', 'ផ្ញើឯកសារ ១ទំព័រ A4 (រូបភាព ឬ PDF)')}</span>
             </span>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -276,7 +307,9 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
               >
                 <ImageIcon className="w-4 h-4" />
                 <span>
-                  {isExporting === 'image' ? 'Preparing PNG...' : 'Share A4 Image'}
+                  {isExporting === 'image'
+                    ? tx('Preparing PNG...', 'កំពុងរៀបចំ PNG...')
+                    : tx('Share A4 Image', 'ចែករំលែករូបភាព A4')}
                 </span>
               </button>
               <button
@@ -287,7 +320,9 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
               >
                 <FileDown className="w-4 h-4" />
                 <span>
-                  {isExporting === 'pdf' ? 'Preparing PDF...' : 'Share 1-Page PDF'}
+                  {isExporting === 'pdf'
+                    ? tx('Preparing PDF...', 'កំពុងរៀបចំ PDF...')
+                    : tx('Share 1-Page PDF', 'ចែករំលែក PDF ១ទំព័រ')}
                 </span>
               </button>
             </div>
@@ -306,7 +341,7 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
               className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Open Public {docLabel} Portal</span>
+              <span>{tx(`Open Public ${docLabel} Portal`, `បើកទំព័រ${docLabel}សាធារណៈ`)}</span>
             </button>
           ) : (
             <span />
@@ -316,7 +351,7 @@ export const ShareDocumentModal: React.FC<ShareDocumentModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer"
           >
-            Close
+            {tx('Close', 'បិទ')}
           </button>
         </div>
       </div>

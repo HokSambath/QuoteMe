@@ -8,7 +8,7 @@ import {
   Search,
 } from 'lucide-react';
 import { Language, Business, User } from '../../types';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 
 interface NavbarProps {
   currentLang?: Language;
@@ -39,6 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const activeLang = lang || currentLang || 'en';
   const t = translations[activeLang];
+  const tx = (en: string, km: string) => pickLang(activeLang, en, km);
 
   const handleSettingsClick = () => {
     if (onOpenSettings) onOpenSettings();
@@ -60,11 +61,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   Quote<span className="text-indigo-600">Me</span>
                 </span>
                 <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60 rounded-md">
-                  Cambodia
+                  {tx('Cambodia', 'កម្ពុជា')}
                 </span>
               </div>
               <p className="hidden md:block text-[11px] text-slate-500 font-medium truncate max-w-[200px]">
-                {business.name || 'My Workspace'}
+                {business.name || tx('My Workspace', 'កន្លែងធ្វើការរបស់ខ្ញុំ')}
               </p>
             </div>
           </div>
@@ -77,7 +78,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 1 USD = <span className="font-semibold text-slate-800">{business.khrExchangeRate || 4100} KHR</span>
               </span>
               <span className="text-slate-300">|</span>
-              <span className="font-medium text-emerald-700">ABA & Bakong Ready</span>
+              <span className="font-medium text-emerald-700">{tx('ABA & Bakong Ready', 'រួចរាល់សម្រាប់ ABA & បាគង')}</span>
             </div>
           </div>
 
@@ -131,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={handleSettingsClick}
               className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl hover:bg-slate-100 transition-colors border border-transparent hover:border-slate-200 cursor-pointer"
-              title="Business Settings & Profile"
+              title={tx('Business Settings & Profile', 'ការកំណត់ និងព័ត៌មានអាជីវកម្ម')}
             >
               {business.logoUrl || user?.avatarUrl ? (
                 <img
@@ -145,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               )}
               <span className="hidden md:block text-xs font-semibold text-slate-700 max-w-[110px] truncate text-left">
-                {business.ownerName || business.name || 'Setup Profile'}
+                {business.ownerName || business.name || tx('Setup Profile', 'រៀបចំព័ត៌មាន')}
               </span>
             </button>
           </div>

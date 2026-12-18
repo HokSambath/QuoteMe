@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { generateQrMatrix } from '../../utils/qr';
 import { formatCurrency } from '../../utils/formatters';
-import { Currency } from '../../types';
+import { Currency, Language } from '../../types';
+import { pickLang } from '../../services/i18n';
 import { QrCode, Building2 } from 'lucide-react';
 
 interface KhqrBadgeProps {
@@ -16,6 +17,7 @@ interface KhqrBadgeProps {
   compact?: boolean;
   payload?: string;
   size?: number;
+  lang?: Language;
 }
 
 export const KhqrBadge: React.FC<KhqrBadgeProps> = ({
@@ -30,6 +32,7 @@ export const KhqrBadge: React.FC<KhqrBadgeProps> = ({
   compact = false,
   payload,
   size,
+  lang = 'en',
 }) => {
   // Generate deterministic QR data representing KHQR payload
   const qrData = useMemo(() => {
@@ -56,7 +59,7 @@ export const KhqrBadge: React.FC<KhqrBadgeProps> = ({
               {bankName}
             </div>
             <div className="text-[10px] text-slate-500 font-mono mt-0.5">
-              Bakong Compatible
+              {pickLang(lang, 'Bakong Compatible', 'គាំទ្រប្រព័ន្ធបាគង (Bakong)')}
             </div>
           </div>
         </div>
@@ -106,7 +109,11 @@ export const KhqrBadge: React.FC<KhqrBadgeProps> = ({
         <div className="mt-2 text-center">
           <span className="text-[11px] font-medium text-slate-600 flex items-center justify-center gap-1">
             <QrCode className="w-3 h-3 text-red-500" />
-            Scan with ABA, ACLEDA, or any Bakong app
+            {pickLang(
+              lang,
+              'Scan with ABA, ACLEDA, or any Bakong app',
+              'ស្កេនតាម ABA, ACLEDA ឬកម្មវិធីបាគងណាមួយ'
+            )}
           </span>
         </div>
       </div>
@@ -130,7 +137,7 @@ export const KhqrBadge: React.FC<KhqrBadgeProps> = ({
       {amount !== undefined && amount > 0 && (
         <div className="mt-2.5 pt-2 border-t border-slate-100 text-center">
           <span className="text-[10px] uppercase text-slate-400 font-semibold block">
-            Scan to Pay
+            {pickLang(lang, 'Scan to Pay', 'ស្កេនដើម្បីទូទាត់')}
           </span>
           <span className="text-sm font-bold text-slate-900">
             {formatCurrency(amount, currency, 'DUAL', khrRate)}

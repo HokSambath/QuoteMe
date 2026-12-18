@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Client, Language } from '../../types';
 import { db } from '../../services/db';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 import { Modal } from '../common/Modal';
 
 interface ClientModalProps {
@@ -78,34 +78,38 @@ export const ClientModal: React.FC<ClientModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={client ? 'Edit Client' : t.newClient}
-      subtitle="Save corporate or individual client details for fast quotation reuse"
+      title={client ? pickLang(lang, 'Edit Client', 'កែសម្រួលព័ត៌មានអតិថិជន') : t.newClient}
+      subtitle={pickLang(
+        lang,
+        'Save corporate or individual client details for fast quotation reuse',
+        'រក្សាទុកព័ត៌មានអតិថិជនក្រុមហ៊ុន ឬបុគ្គល ដើម្បីប្រើឡើងវិញបានរហ័ស'
+      )}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Client / Organization Name *
+              {pickLang(lang, 'Client / Organization Name *', 'ឈ្មោះអតិថិជន ឬស្ថាប័ន *')}
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Smart Axiata Co., Ltd."
+              placeholder={pickLang(lang, 'e.g. Smart Axiata Co., Ltd.', 'ឧ. Smart Axiata Co., Ltd.')}
               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Brand / Company Name
+              {pickLang(lang, 'Brand / Company Name', 'ឈ្មោះម៉ាកយីហោ / ក្រុមហ៊ុន')}
             </label>
             <input
               type="text"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              placeholder="e.g. Smart Telecom"
+              placeholder={pickLang(lang, 'e.g. Smart Telecom', 'ឧ. Smart Telecom')}
               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -114,20 +118,20 @@ export const ClientModal: React.FC<ClientModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Contact Person / Representative
+              {pickLang(lang, 'Contact Person / Representative', 'អ្នកទំនាក់ទំនង / តំណាង')}
             </label>
             <input
               type="text"
               value={contactPerson}
               onChange={(e) => setContactPerson(e.target.value)}
-              placeholder="e.g. Mengleang Vong (Marketing)"
+              placeholder={pickLang(lang, 'e.g. Mengleang Vong (Marketing)', 'ឧ. ម៉េងលាង វង្ស (ផ្នែកទីផ្សារ)')}
               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Email Address
+              {pickLang(lang, 'Email Address', 'អាសយដ្ឋានអ៊ីមែល')}
             </label>
             <input
               type="email"
@@ -142,7 +146,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Phone Number (Cambodia) *
+              {pickLang(lang, 'Phone Number (Cambodia) *', 'លេខទូរស័ព្ទ (កម្ពុជា) *')}
             </label>
             <input
               type="text"
@@ -156,7 +160,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              City / Province
+              {pickLang(lang, 'City / Province', 'រាជធានី / ខេត្ត')}
             </label>
             <select
               value={cityProvince}
@@ -176,26 +180,38 @@ export const ClientModal: React.FC<ClientModalProps> = ({
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Street Address / Building
+            {pickLang(lang, 'Street Address / Building', 'អាសយដ្ឋានផ្លូវ / អគារ')}
           </label>
           <input
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            placeholder="e.g. St. 51 corner 302, Sangkat BKK1, Khan Chamkarmon"
+            placeholder={pickLang(
+              lang,
+              'e.g. St. 51 corner 302, Sangkat BKK1, Khan Chamkarmon',
+              'ឧ. ផ្លូវ ៥១ កែង ៣០២ សង្កាត់បឹងកេងកង១ ខណ្ឌបឹងកេងកង'
+            )}
             className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
           />
         </div>
 
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Client Internal Notes (Preferences, billing contacts)
+            {pickLang(
+              lang,
+              'Client Internal Notes (Preferences, billing contacts)',
+              'កំណត់សម្គាល់ផ្ទៃក្នុង (ចំណូលចិត្ត ឬអ្នកទំនាក់ទំនងទូទាត់)'
+            )}
           </label>
           <textarea
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Prefers Telegram invoices or weekend video production..."
+            placeholder={pickLang(
+              lang,
+              'e.g. Prefers Telegram invoices or weekend video production...',
+              'ឧ. ចូលចិត្តទទួលវិក្កយបត្រតាម Telegram ឬថតវីដេអូចុងសប្តាហ៍...'
+            )}
             className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
           />
         </div>
@@ -212,7 +228,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
             type="submit"
             className="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm"
           >
-            {client ? t.saveChanges : 'Save Client'}
+            {client ? t.saveChanges : pickLang(lang, 'Save Client', 'រក្សាទុកអតិថិជន')}
           </button>
         </div>
       </form>

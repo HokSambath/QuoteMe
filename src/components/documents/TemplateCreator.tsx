@@ -356,14 +356,15 @@ export const TemplateCreator: React.FC<TemplateProps> = ({
       {/* Footer & Signature line */}
       <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-400 gap-2">
         <div>
-          Thank you for your business. • <span className="font-semibold text-slate-600">{business.name}</span>
+          {isKhmer ? 'សូមអរគុណសម្រាប់ការគាំទ្រអាជីវកម្មរបស់យើង។' : 'Thank you for your business.'} •{' '}
+          <span className="font-semibold text-slate-600">{business.name}</span>
         </div>
         <div className="text-right">
           <span className="font-serif italic text-slate-700 text-xs mr-2">
             {business.ownerName}
           </span>
           <span className="text-[10px] uppercase tracking-wider text-slate-400">
-            Authorized Signatory
+            {isKhmer ? 'ហត្ថលេខាអ្នកចេញ' : 'Authorized Signatory'}
           </span>
         </div>
       </div>

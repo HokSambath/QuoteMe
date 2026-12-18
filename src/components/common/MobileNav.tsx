@@ -28,7 +28,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
     { id: 'quotes', label: t.quotes, icon: FileText },
     { id: 'invoices', label: t.invoices, icon: Receipt },
     { id: 'clients', label: t.clients, icon: Users },
-    { id: 'payments', label: 'Payments', icon: CreditCard },
+    { id: 'payments', label: t.payments, icon: CreditCard },
     { id: 'settings', label: t.settings, icon: Settings },
   ];
 

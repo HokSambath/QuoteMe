@@ -7,6 +7,7 @@ import {
   Language,
 } from '../../types';
 import { formatDate, formatPaymentMethodLabel } from '../../utils/formatters';
+import { pickLang } from '../../services/i18n';
 import {
   CreditCard,
   Search,
@@ -37,6 +38,7 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
   invoices,
   clients,
   business,
+  lang,
   onRecordPayment,
   onEditPayment,
   onDeletePayment,
@@ -66,7 +68,7 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
     const invNumber = inv ? inv.invoiceNumber.toLowerCase() : '';
     const ref = (p.reference || '').toLowerCase();
     const notes = (p.notes || '').toLowerCase();
-    const methodText = formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod).toLowerCase();
+    const methodText = formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod, lang).toLowerCase();
     const query = searchQuery.toLowerCase();
 
     const matchesSearch =
@@ -86,10 +88,14 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-            Payments Ledger
+            {pickLang(lang, 'Payments Ledger', 'កំណត់ត្រាការទូទាត់')}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Track confirmed bank transfers, ABA KHQR settlements, and cash receipts.
+            {pickLang(
+              lang,
+              'Track confirmed bank transfers, ABA / ACLEDA settlements, and cash receipts.',
+              'តាមដានការផ្ទេរប្រាក់តាមធនាគារ ABA / ACLEDA និងបង្កាន់ដៃសាច់ប្រាក់សុទ្ធ។'
+            )}
           </p>
         </div>
 
@@ -99,14 +105,16 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
           className="px-4 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-sm shadow-indigo-200 flex items-center gap-1.5 self-start sm:self-auto active:scale-95 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Record New Payment</span>
+          <span>{pickLang(lang, 'Record New Payment', 'កត់ត្រាការទូទាត់ថ្មី')}</span>
         </button>
       </div>
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Collected</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            {pickLang(lang, 'Total Collected', 'ប្រាក់ប្រមូលបានសរុប')}
+          </span>
           <div className="text-2xl font-black font-mono text-emerald-700 mt-1">
             ${totalCollected.toFixed(2)}
           </div>
@@ -116,22 +124,34 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">This Month</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
+            {pickLang(lang, 'This Month', 'ខែនេះ')}
+          </span>
           <div className="text-2xl font-black font-mono text-slate-900 mt-1">
             ${monthTotal.toFixed(2)}
           </div>
           <div className="text-xs text-slate-500 mt-0.5">
-            {currentMonthPayments.length} transaction(s) recorded
+            {currentMonthPayments.length} {pickLang(lang, 'transaction(s) recorded', 'ប្រតិបត្តិការបានកត់ត្រា')}
           </div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Primary Channels</span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            {pickLang(lang, 'Primary Channels', 'បណ្តាញទូទាត់ចម្បង')}
+          </span>
           <div className="flex items-center gap-2 mt-2 flex-wrap text-xs font-bold text-slate-700">
-            <span className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">ABA Bank</span>
-            <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">ACLEDA</span>
-            <span className="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-100">Wing</span>
-            <span className="px-2 py-1 rounded-lg bg-slate-100 text-slate-700">Cash</span>
+            <span className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-100">
+              {pickLang(lang, 'ABA Bank', 'ធនាគារ ABA')}
+            </span>
+            <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-100">
+              {pickLang(lang, 'ACLEDA', 'អេស៊ីលីដា')}
+            </span>
+            <span className="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-100">
+              {pickLang(lang, 'Wing', 'វីង')}
+            </span>
+            <span className="px-2 py-1 rounded-lg bg-slate-100 text-slate-700">
+              {pickLang(lang, 'Cash', 'សាច់ប្រាក់')}
+            </span>
           </div>
         </div>
       </div>
@@ -144,7 +164,11 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by client, invoice #, method, reference or notes..."
+            placeholder={pickLang(
+              lang,
+              'Search by client, invoice #, method, reference or notes...',
+              'ស្វែងរកតាមអតិថិជន លេខវិក្កយបត្រ វិធីសាស្ត្រ លេខយោង ឬកំណត់សម្គាល់...'
+            )}
             className="w-full pl-10 pr-4 py-2.5 text-xs font-medium border border-slate-200 rounded-xl bg-white shadow-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"
           />
         </div>
@@ -156,14 +180,14 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
             onChange={(e) => setSelectedMethod(e.target.value)}
             className="px-3 py-2.5 text-xs font-bold border border-slate-200 rounded-xl bg-white shadow-xs w-full sm:w-auto"
           >
-            <option value="all">All Payment Methods</option>
-            <option value="aba_bank">ABA Bank</option>
-            <option value="acleda_bank">ACLEDA Bank</option>
-            <option value="wing">Wing Bank</option>
-            <option value="truemoney">TrueMoney</option>
-            <option value="cash">Cash</option>
-            <option value="bank_transfer">Bank Transfer</option>
-            <option value="other">Other / Custom</option>
+            <option value="all">{pickLang(lang, 'All Payment Methods', 'វិធីសាស្ត្រទូទាត់ទាំងអស់')}</option>
+            <option value="aba_bank">{pickLang(lang, 'ABA Bank', 'ធនាគារ ABA')}</option>
+            <option value="acleda_bank">{pickLang(lang, 'ACLEDA Bank', 'ធនាគារ អេស៊ីលីដា (ACLEDA)')}</option>
+            <option value="wing">{pickLang(lang, 'Wing Bank', 'ធនាគារ វីង (Wing)')}</option>
+            <option value="truemoney">{pickLang(lang, 'TrueMoney', 'ទ្រូម៉ាន់នី (TrueMoney)')}</option>
+            <option value="cash">{pickLang(lang, 'Cash', 'សាច់ប្រាក់សុទ្ធ')}</option>
+            <option value="bank_transfer">{pickLang(lang, 'Bank Transfer', 'ផ្ទេរប្រាក់តាមធនាគារ')}</option>
+            <option value="other">{pickLang(lang, 'Other / Custom', 'ផ្សេងៗ / កំណត់ផ្ទាល់ខ្លួន')}</option>
           </select>
         </div>
       </div>
@@ -173,13 +197,15 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
         {filteredPayments.length === 0 ? (
           <div className="text-center py-16 px-4 space-y-3">
             <CreditCard className="w-10 h-10 text-slate-300 mx-auto" />
-            <p className="text-xs text-slate-500">No payment records found.</p>
+            <p className="text-xs text-slate-500">
+              {pickLang(lang, 'No payment records found.', 'មិនមានកំណត់ត្រាទូទាត់ប្រាក់ទេ។')}
+            </p>
             <button
               type="button"
               onClick={onRecordPayment}
               className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs cursor-pointer"
             >
-              Record Payment
+              {pickLang(lang, 'Record Payment', 'កត់ត្រាការទូទាត់')}
             </button>
           </div>
         ) : (
@@ -187,14 +213,14 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
                 <tr>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Invoice #</th>
-                  <th className="py-3 px-4">Client</th>
-                  <th className="py-3 px-4">Method</th>
-                  <th className="py-3 px-4">Reference &amp; Notes</th>
-                  <th className="py-3 px-4 text-right">Amount (USD)</th>
-                  <th className="py-3 px-4 text-right">Amount (KHR)</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{pickLang(lang, 'Date', 'កាលបរិច្ឆេទ')}</th>
+                  <th className="py-3 px-4">{pickLang(lang, 'Invoice #', 'លេខវិក្កយបត្រ #')}</th>
+                  <th className="py-3 px-4">{pickLang(lang, 'Client', 'អតិថិជន')}</th>
+                  <th className="py-3 px-4">{pickLang(lang, 'Method', 'វិធីសាស្ត្រ')}</th>
+                  <th className="py-3 px-4">{pickLang(lang, 'Reference & Notes', 'លេខយោង និងកំណត់សម្គាល់')}</th>
+                  <th className="py-3 px-4 text-right">{pickLang(lang, 'Amount (USD)', 'ចំនួនទឹកប្រាក់ (USD)')}</th>
+                  <th className="py-3 px-4 text-right">{pickLang(lang, 'Amount (KHR)', 'ចំនួនទឹកប្រាក់ (KHR)')}</th>
+                  <th className="py-3 px-4 text-right">{pickLang(lang, 'Actions', 'សកម្មភាព')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -221,11 +247,11 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
                         )}
                       </td>
                       <td className="py-3.5 px-4 font-medium text-slate-800">
-                        {client ? client.name : 'Direct Client'}
+                        {client ? client.name : pickLang(lang, 'Direct Client', 'អតិថិជនផ្ទាល់')}
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap">
-                          {formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod)}
+                          {formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod, lang)}
                         </span>
                       </td>
                       <td className="py-3.5 px-4 max-w-[220px]">
@@ -250,16 +276,16 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
                             type="button"
                             onClick={() => setSelectedPayment(p)}
                             className="px-2 py-1 text-[11px] font-bold text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
-                            title="View Receipt"
+                            title={pickLang(lang, 'View Receipt', 'មើលបង្កាន់ដៃ')}
                           >
                             <Eye className="w-3 h-3" />
-                            <span>Receipt</span>
+                            <span>{pickLang(lang, 'Receipt', 'បង្កាន់ដៃ')}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => onEditPayment(p)}
                             className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
-                            title="Edit Payment"
+                            title={pickLang(lang, 'Edit Payment', 'កែសម្រួលការទូទាត់')}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -267,7 +293,7 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
                             type="button"
                             onClick={() => setDeletingPayment(p)}
                             className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                            title="Delete Payment"
+                            title={pickLang(lang, 'Delete Payment', 'លុបការទូទាត់')}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -287,7 +313,7 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
         <Modal
           isOpen={true}
           onClose={() => setSelectedPayment(null)}
-          title="Payment Confirmation Receipt"
+          title={pickLang(lang, 'Payment Confirmation Receipt', 'បង្កាន់ដៃបញ្ជាក់ការទូទាត់')}
           maxWidth="md"
         >
           <div className="space-y-5 p-2">
@@ -296,46 +322,49 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                Payment Verified
+                {pickLang(lang, 'Payment Verified', 'ការទូទាត់ត្រូវបានផ្ទៀងផ្ទាត់')}
               </div>
               <div className="text-2xl font-black font-mono text-emerald-950 mt-1">
                 ${selectedPayment.amount.toFixed(2)} USD
               </div>
               <div className="text-xs font-mono font-semibold text-emerald-700">
-                {Math.round(selectedPayment.amount * (business.khrExchangeRate || 4100)).toLocaleString()} KHR
+                {Math.round(selectedPayment.amount * (business.khrExchangeRate || 4100)).toLocaleString()} {pickLang(lang, 'KHR', 'រៀល')}
               </div>
             </div>
 
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Receipt No.</span>
+                <span className="text-slate-500">{pickLang(lang, 'Receipt No.', 'លេខបង្កាន់ដៃ')}</span>
                 <span className="font-mono font-bold text-slate-900">REC-{selectedPayment.id.slice(-6).toUpperCase()}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Payment Date</span>
+                <span className="text-slate-500">{pickLang(lang, 'Payment Date', 'កាលបរិច្ឆេទបង់')}</span>
                 <span className="font-semibold text-slate-800">{formatDate(selectedPayment.date)}</span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Method</span>
+                <span className="text-slate-500">{pickLang(lang, 'Method', 'វិធីសាស្ត្រ')}</span>
                 <span className="font-bold text-slate-800">
                   {formatPaymentMethodLabel(
                     selectedPayment.paymentMethod,
-                    selectedPayment.customPaymentMethod
+                    selectedPayment.customPaymentMethod,
+                    lang
                   )}
                 </span>
               </div>
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Transaction Ref</span>
-                <span className="font-mono font-bold text-slate-900">{selectedPayment.reference || 'N/A'}</span>
+                <span className="text-slate-500">{pickLang(lang, 'Transaction Ref', 'លេខយោងប្រតិបត្តិការ')}</span>
+                <span className="font-mono font-bold text-slate-900">
+                  {selectedPayment.reference || pickLang(lang, 'N/A', 'មិនមាន')}
+                </span>
               </div>
               {selectedPayment.notes && (
                 <div className="flex justify-between gap-4 py-1.5 border-b border-slate-100">
-                  <span className="text-slate-500 shrink-0">Notes</span>
+                  <span className="text-slate-500 shrink-0">{pickLang(lang, 'Notes', 'កំណត់សម្គាល់')}</span>
                   <span className="text-slate-700 text-right">{selectedPayment.notes}</span>
                 </div>
               )}
               <div className="flex justify-between py-1.5 border-b border-slate-100">
-                <span className="text-slate-500">Business</span>
+                <span className="text-slate-500">{pickLang(lang, 'Business', 'អាជីវកម្ម')}</span>
                 <span className="font-semibold text-slate-800">{business.name}</span>
               </div>
             </div>
@@ -346,14 +375,14 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
                 onClick={() => window.print()}
                 className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
               >
-                Print / Save Slip
+                {pickLang(lang, 'Print / Save Slip', 'បោះពុម្ព / រក្សាទុកបង្កាន់ដៃ')}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedPayment(null)}
                 className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
               >
-                Close
+                {pickLang(lang, 'Close', 'បិទ')}
               </button>
             </div>
           </div>
@@ -369,15 +398,22 @@ export const PaymentsView: React.FC<PaymentsViewProps> = ({
             onDeletePayment(deletingPayment.id);
           }
         }}
-        title="Delete Payment Record"
+        title={pickLang(lang, 'Delete Payment Record', 'លុបកំណត់ត្រាទូទាត់')}
         message={
           deletingPayment
-            ? `Delete the $${deletingPayment.amount.toFixed(2)} payment recorded on ${formatDate(
-                deletingPayment.date
-              )}? The invoice balance and status will automatically update.`
+            ? pickLang(
+                lang,
+                `Delete the $${deletingPayment.amount.toFixed(2)} payment recorded on ${formatDate(
+                  deletingPayment.date
+                )}? The invoice balance and status will automatically update.`,
+                `លុបកំណត់ត្រាទូទាត់ $${deletingPayment.amount.toFixed(2)} ដែលបានកត់ត្រានៅថ្ងៃ ${formatDate(
+                  deletingPayment.date
+                )} មែនទេ? សមតុល្យ និងស្ថានភាពវិក្កយបត្រនឹងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ។`
+              )
             : ''
         }
-        confirmLabel="Delete Payment"
+        confirmLabel={pickLang(lang, 'Delete Payment', 'លុបការទូទាត់')}
+        lang={lang}
         variant="danger"
       />
     </div>

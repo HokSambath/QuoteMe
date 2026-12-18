@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Lock, ArrowRight, Sparkles, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { Language } from '../../types';
+import { pickLang } from '../../services/i18n';
 
 interface LoginPageProps {
   lang: Language;
@@ -19,6 +20,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onNavigateLanding,
   onSelectLanguage,
 }) => {
+  const t = (en: string, km: string) => pickLang(lang, en, km);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -27,7 +29,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) {
-      setError('Please enter your email');
+      setError(t('Please enter your email', 'សូមបញ្ចូលអ៊ីមែលរបស់អ្នក'));
       return;
     }
     onLoginSuccess(email.trim());
@@ -39,16 +41,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       <div className="absolute top-4 left-4 right-4 flex items-center justify-between max-w-5xl mx-auto px-4">
         <button
           onClick={onNavigateLanding}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 transition-colors p-2 rounded-xl hover:bg-slate-200/60"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-indigo-600 transition-colors p-2 rounded-xl hover:bg-slate-200/60 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to Home</span>
+          <span>{t('Back to Home', 'ត្រឡប់ទៅទំព័រដើម')}</span>
         </button>
 
         <div className="flex items-center bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
           <button
             onClick={() => onSelectLanguage('en')}
-            className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all ${
+            className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
               lang === 'en' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -56,7 +58,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </button>
           <button
             onClick={() => onSelectLanguage('km')}
-            className={`px-2.5 py-1 text-xs font-bold rounded-lg font-kantumruy transition-all ${
+            className={`px-2.5 py-1 text-xs font-bold rounded-lg font-kantumruy transition-all cursor-pointer ${
               lang === 'km' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -75,10 +77,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </span>
         </div>
         <h2 className="text-center text-2xl font-extrabold tracking-tight text-slate-900">
-          Sign in to your Creator Studio
+          {t('Sign in to your Creator Studio', 'ចូលទៅកាន់ស្ទូឌីយោរបស់អ្នក')}
         </h2>
         <p className="mt-1 text-center text-xs text-slate-500">
-          Manage bilingual Cambodian quotes, invoices, and ABA payments
+          {t('Manage bilingual Cambodian quotes, invoices, and ABA payments', 'គ្រប់គ្រងសម្រង់តម្លៃ វិក្កយបត្រ និងការទូទាត់នៅកម្ពុជាជា ២ ភាសា')}
         </p>
       </div>
 
@@ -99,7 +101,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Email Address
+                {t('Email Address', 'អាសយដ្ឋានអ៊ីមែល')}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
@@ -117,18 +119,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                  Password
+                  {t('Password', 'ពាក្យសម្ងាត់')}
                 </label>
                 <button
                   type="button"
                   onClick={() =>
                     setInfoMsg(
-                      'This workspace stores your data locally in your browser. Enter your email to open your workspace, or register a new profile below.'
+                      t(
+                        'This workspace stores your data locally in your browser. Enter your email to open your workspace, or register a new profile below.',
+                        'ទិន្នន័យត្រូវបានរក្សាទុកក្នុងកម្មវិធីរុករករបស់អ្នក។ សូមបញ្ចូលអ៊ីមែលដើម្បីបើកកន្លែងការងារ ឬចុះឈ្មោះគណនីថ្មីខាងក្រោម។'
+                      )
                     )
                   }
                   className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
                 >
-                  Forgot?
+                  {t('Forgot?', 'ភ្លេចពាក្យសម្ងាត់?')}
                 </button>
               </div>
               <div className="relative">
@@ -147,28 +152,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <div className="flex items-center justify-between pt-1">
               <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
                 <input type="checkbox" defaultChecked className="rounded border-slate-300 text-indigo-600" />
-                <span>Remember me</span>
+                <span>{t('Remember me', 'ចងចាំខ្ញុំ')}</span>
               </label>
-              <span className="text-[11px] text-slate-400">Secured with 256-bit SSL</span>
+              <span className="text-[11px] text-slate-400">{t('Secured with 256-bit SSL', 'សុវត្ថិភាព 256-bit SSL')}</span>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-200 transition-all flex items-center justify-center gap-2 active:scale-95"
+              className="w-full py-3 px-4 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-200 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
             >
-              <span>Sign In</span>
+              <span>{t('Sign In', 'ចូលគណនី')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
           <div className="text-center pt-4 border-t border-slate-100 text-xs text-slate-500">
-            Don't have an account yet?{' '}
+            {t("Don't have an account yet?", 'មិនទាន់មានគណនីមែនទេ?')}{' '}
             <button
               type="button"
               onClick={onNavigateRegister}
               className="font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
             >
-              Get started free →
+              {t('Get started free →', 'ចាប់ផ្តើមដោយឥតគិតថ្លៃ →')}
             </button>
           </div>
         </div>

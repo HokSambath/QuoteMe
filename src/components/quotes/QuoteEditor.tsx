@@ -9,7 +9,7 @@ import {
   TemplateStyle,
 } from '../../types';
 import { db } from '../../services/db';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 import {
   formatCurrency,
   getTodayDateString,
@@ -49,6 +49,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
   onQuickAddClient,
 }) => {
   const t = translations[lang];
+  const tx = (en: string, km: string) => pickLang(lang, en, km);
 
   // Core state
   const [clientId, setClientId] = useState<string>(
@@ -198,7 +199,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
     e.preventDefault();
 
     if (!clientId) {
-      setErrorMsg('Please select or create a client first.');
+      setErrorMsg(tx('Please select or create a client first.', 'សូមជ្រើសរើស ឬបង្កើតអតិថិជនជាមុនសិន។'));
       return;
     }
     setErrorMsg('');
@@ -271,7 +272,10 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
               {initialQuote ? t.edit : t.createQuote}
             </h2>
             <p className="text-xs text-slate-500">
-              Create and price a creator deliverable in under 60 seconds
+              {tx(
+                'Create and price a creator deliverable in under 60 seconds',
+                'បង្កើត និងកំណត់តម្លៃសេវាកម្មក្នុងរយៈពេលតិចជាង ៦០ វិនាទី'
+              )}
             </p>
           </div>
         </div>
@@ -279,7 +283,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
         {/* Live Total Pill */}
         <div className="hidden sm:flex flex-col items-end bg-indigo-50 border border-indigo-200/80 px-4 py-2 rounded-2xl">
           <span className="text-[10px] uppercase font-bold text-indigo-700 tracking-wider">
-            Live Total
+            {tx('Live Total', 'សរុបបច្ចុប្បន្ន')}
           </span>
           <span className="text-sm font-black text-indigo-950 font-mono">
             {formatCurrency(total, business.defaultCurrency, 'DUAL', business.khrExchangeRate)}
@@ -296,7 +300,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
         {/* Step 1: Client & Dates Card */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-indigo-600 flex items-center gap-2">
-            <span>1. Client & Document Info</span>
+            <span>{tx('1. Client & Document Info', '១. ព័ត៌មានអតិថិជន និងឯកសារ')}</span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
@@ -324,11 +328,11 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
                 <button
                   type="button"
                   onClick={onQuickAddClient}
-                  className="px-3 py-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0"
-                  title="Add New Client"
+                  className="px-3 py-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                  title={t.addClient}
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span className="hidden md:inline">New</span>
+                  <span className="hidden md:inline">{tx('New', 'ថ្មី')}</span>
                 </button>
               </div>
             </div>
@@ -405,7 +409,10 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
                     <input
                       type="text"
                       required
-                      placeholder="Deliverable or Service Name (e.g. YouTube Video Review)"
+                      placeholder={tx(
+                        'Deliverable or Service Name (e.g. YouTube Video Review)',
+                        'ឈ្មោះសេវាកម្ម ឬផលិតផល (ឧ. វីដេអូផ្សព្វផ្សាយ YouTube)'
+                      )}
                       value={item.name}
                       onChange={(e) =>
                         handleItemChange(index, 'name', e.target.value)
@@ -414,7 +421,10 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
                     />
                     <input
                       type="text"
-                      placeholder="Short description / specs / scope..."
+                      placeholder={tx(
+                        'Short description / specs / scope...',
+                        'ការពិពណ៌នាខ្លី / លក្ខណៈបច្ចេកទេស / វិសាលភាព...'
+                      )}
                       value={item.description || ''}
                       onChange={(e) =>
                         handleItemChange(index, 'description', e.target.value)
@@ -494,7 +504,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
         {/* Step 3: Financials, Discounts & Taxes */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-indigo-600">
-            3. Discounts & Totals
+            {tx('3. Discounts & Totals', '៣. ការបញ្ចុះតម្លៃ និងសរុប')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
@@ -504,7 +514,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Discount Type
+                    {tx('Discount Type', 'ប្រភេទបញ្ចុះតម្លៃ')}
                   </label>
                   <select
                     value={discountType}
@@ -513,13 +523,13 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
                     }
                     className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white"
                   >
-                    <option value="percentage">Percentage (%)</option>
-                    <option value="fixed">Fixed Amount ($)</option>
+                    <option value="percentage">{tx('Percentage (%)', 'ភាគរយ (%)')}</option>
+                    <option value="fixed">{tx('Fixed Amount ($)', 'ទឹកប្រាក់ថេរ ($)')}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Discount Value
+                    {tx('Discount Value', 'តម្លៃបញ្ចុះ')}
                   </label>
                   <input
                     type="number"
@@ -535,7 +545,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
               {/* Tax / VAT */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  VAT / Tax Percentage (Optional, default 0%)
+                  {tx('VAT / Tax Percentage (Optional, default 0%)', 'អាករ / ពន្ធ % (ស្រេចចិត្ត លំនាំដើម 0%)')}
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -562,13 +572,13 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
               </div>
               {discountAmount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-medium">
-                  <span>Discount:</span>
+                  <span>{t.discount}:</span>
                   <span className="font-mono">-${discountAmount.toFixed(2)}</span>
                 </div>
               )}
               {taxAmount > 0 && (
                 <div className="flex justify-between text-slate-600">
-                  <span>Tax ({taxPercentage}%):</span>
+                  <span>{t.tax} ({taxPercentage}%):</span>
                   <span className="font-mono">+${taxAmount.toFixed(2)}</span>
                 </div>
               )}
@@ -590,7 +600,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
         {/* Step 4: Terms, Notes & Design Template */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-indigo-600">
-            4. Terms, Notes & Template
+            {tx('4. Terms, Notes & Template', '៤. លក្ខខណ្ឌ កំណត់សម្គាល់ និងគំរូ')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -607,34 +617,43 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
                   type="button"
                   onClick={() =>
                     applyPaymentTermsPreset(
-                      '50% advance deposit before commencement, 50% upon final delivery of assets.'
+                      tx(
+                        '50% advance deposit before commencement, 50% upon final delivery of assets.',
+                        'កក់មុន ៥០% មុនចាប់ផ្តើមការងារ និងបង់ ៥០% ទៀតពេលប្រគល់លទ្ធផលចុងក្រោយ។'
+                      )
                     )
                   }
-                  className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium"
+                  className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium cursor-pointer"
                 >
-                  50/50 Deposit
+                  {tx('50/50 Deposit', 'កក់ ៥០/៥០')}
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     applyPaymentTermsPreset(
-                      '100% full payment upon client approval and invoice issuance.'
+                      tx(
+                        '100% full payment upon client approval and invoice issuance.',
+                        'បង់ប្រាក់ពេញ ១០០% ពេលអតិថិជនយល់ព្រម និងចេញវិក្កយបត្រ។'
+                      )
                     )
                   }
-                  className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium"
+                  className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium cursor-pointer"
                 >
-                  100% Upfront
+                  {tx('100% Upfront', 'បង់មុន ១០០%')}
                 </button>
                 <button
                   type="button"
                   onClick={() =>
                     applyPaymentTermsPreset(
-                      'Net 14 days from document date via ABA Bank transfer.'
+                      tx(
+                        'Net 14 days from document date via ABA Bank transfer.',
+                        'ទូទាត់ក្នុងរយៈពេល ១៤ ថ្ងៃតាមធនាគារ ABA។'
+                      )
                     )
                   }
-                  className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium"
+                  className="px-2 py-0.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md font-medium cursor-pointer"
                 >
-                  Net 14 Days
+                  {tx('Net 14 Days', '១៤ ថ្ងៃ')}
                 </button>
               </div>
               <textarea
@@ -656,7 +675,10 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
-                placeholder="Include Google Drive links, deliverables specifications..."
+                placeholder={tx(
+                  'Include Google Drive links, deliverables specifications...',
+                  'បញ្ចូលតំណ Google Drive ឬលក្ខខណ្ឌការងារបន្ថែម...'
+                )}
               />
             </div>
           </div>
@@ -665,7 +687,7 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
           <div className="pt-2">
             <label className="block text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Document Design Template</span>
+              <span>{tx('Document Design Template', 'គំរូរចនាឯកសារ')}</span>
             </label>
             <div className="grid grid-cols-3 gap-3">
               {(['creator', 'minimal', 'professional'] as TemplateStyle[]).map(
@@ -674,19 +696,23 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
                     key={style}
                     type="button"
                     onClick={() => setTemplateStyle(style)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       templateStyle === style
                         ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-500/20 shadow-xs'
                         : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >
                     <div className="text-xs font-bold capitalize text-slate-900">
-                      {style}
+                      {style === 'creator'
+                        ? tx('Creator', 'អ្នកបង្កើតមាតិកា')
+                        : style === 'minimal'
+                        ? tx('Minimal', 'សាមញ្ញ')
+                        : tx('Professional', 'វិជ្ជាជីវៈ')}
                     </div>
                     <p className="text-[10px] text-slate-500 mt-0.5">
-                      {style === 'creator' && 'Modern with social badges & hero tone'}
-                      {style === 'minimal' && 'Clean, typography-focused layout'}
-                      {style === 'professional' && 'Corporate border grid for agencies'}
+                      {style === 'creator' && tx('Modern with social badges & hero tone', 'ទំនើប មានតំណបណ្តាញសង្គម')}
+                      {style === 'minimal' && tx('Clean, typography-focused layout', 'ស្អាត ផ្តោតលើអក្សរច្បាស់លាស់')}
+                      {style === 'professional' && tx('Corporate border grid for agencies', 'ប្លង់ផ្លូវការសម្រាប់ក្រុមហ៊ុន')}
                     </p>
                   </button>
                 )
@@ -700,15 +726,17 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/60 rounded-xl transition-colors"
+            className="px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/60 rounded-xl transition-colors cursor-pointer"
           >
             {t.cancel}
           </button>
           <button
             type="submit"
-            className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95"
+            className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
           >
-            {initialQuote ? t.saveChanges : 'Save & Preview Quotation'}
+            {initialQuote
+              ? t.saveChanges
+              : tx('Save & Preview Quotation', 'រក្សាទុក និងមើលសម្រង់តម្លៃ')}
           </button>
         </div>
       </form>
@@ -718,13 +746,16 @@ export const QuoteEditor: React.FC<QuoteEditorProps> = ({
         isOpen={isServicePickerOpen}
         onClose={() => setIsServicePickerOpen(false)}
         title={t.addFromServices}
-        subtitle="Click any item to add directly to this quotation"
+        subtitle={tx('Click any item to add directly to this quotation', 'ចុចលើសេវាកម្មណាមួយដើម្បីបន្ថែមទៅសម្រង់តម្លៃនេះ')}
         maxWidth="xl"
       >
         <div className="space-y-2">
           {services.length === 0 ? (
             <div className="text-center py-8 text-xs text-slate-500">
-              No reusable services found. Create some in the Services tab!
+              {tx(
+                'No reusable services found. Create some in the Services tab!',
+                'មិនទាន់មានសេវាកម្មនៅឡើយទេ។ សូមបង្កើតក្នុងផ្ទាំង សេវាកម្ម!'
+              )}
             </div>
           ) : (
             services.map((srv) => (

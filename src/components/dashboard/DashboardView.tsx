@@ -8,7 +8,7 @@ import {
   Business,
   Language,
 } from '../../types';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 import { formatCurrency, formatDate, formatPaymentMethodLabel } from '../../utils/formatters';
 import { StatusBadge } from '../common/Badge';
 import {
@@ -63,6 +63,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onRecordPayment,
 }) => {
   const t = translations[lang];
+  const tx = (en: string, km: string) => pickLang(lang, en, km);
 
   const clientMap = useMemo(() => {
     return new Map(clients.map((c) => [c.id, c]));
@@ -79,7 +80,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="space-y-1 z-10">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-              Creator Studio Overview
+              {tx('Creator Studio Overview', 'ទិដ្ឋភាពទូទៅនៃស្ទូឌីយោ')}
             </span>
             <span className="text-slate-400 text-xs">•</span>
             <span className="text-xs text-indigo-200">
@@ -87,10 +88,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-            {business.name || 'My Workspace'}
+            {business.name || tx('My Workspace', 'កន្លែងធ្វើការរបស់ខ្ញុំ')}
           </h2>
           <p className="text-xs text-indigo-200 max-w-xl">
-            {business.tagline || 'Create clients, bilingual quotations, and invoices with automated KHQR scan-to-pay.'}
+            {business.tagline ||
+              tx(
+                'Create clients, bilingual quotations, and invoices with automated bank transfer details.',
+                'គ្រប់គ្រងអតិថិជន បង្កើតសម្រង់តម្លៃ និងវិក្កយបត្រពីរភាសាជាមួយព័ត៌មានផ្ទេរប្រាក់ធនាគារ។'
+              )}
           </p>
         </div>
 
@@ -98,18 +103,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex flex-wrap items-center gap-3 z-10">
           <button
             onClick={onCreateQuote}
-            className="px-5 py-3 text-xs font-extrabold text-indigo-950 bg-white hover:bg-slate-100 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2"
+            className="px-5 py-3 text-xs font-extrabold text-indigo-950 bg-white hover:bg-slate-100 rounded-xl shadow-md transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4 text-indigo-600 stroke-[2.5]" />
-            <span>+ Create Quote</span>
+            <span>+ {t.createQuote}</span>
           </button>
 
           <button
             onClick={onCreateInvoice}
-            className="px-5 py-3 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md rounded-xl transition-all active:scale-95 flex items-center gap-2"
+            className="px-5 py-3 text-xs font-extrabold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md rounded-xl transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4 text-white stroke-[2.5]" />
-            <span>+ Create Invoice</span>
+            <span>+ {t.createInvoice}</span>
           </button>
         </div>
       </div>
@@ -127,7 +132,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Revenue this month
+              {tx('Revenue this month', 'ចំណូលខែនេះ')}
             </span>
             <div className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <TrendingUp className="w-3.5 h-3.5" />
@@ -147,7 +152,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-emerald-300 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-              Paid Total
+              {tx('Paid Total', 'បានទទួលសរុប')}
             </span>
             <div className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -167,7 +172,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-amber-300 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
-              Outstanding
+              {tx('Outstanding', 'នៅជំពាក់')}
             </span>
             <div className="w-6 h-6 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center">
               <Clock className="w-3.5 h-3.5" />
@@ -187,7 +192,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-red-300 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-red-600">
-              Overdue
+              {t.overdue}
             </span>
             <div className="w-6 h-6 rounded-md bg-red-50 text-red-600 flex items-center justify-center">
               <AlertCircle className="w-3.5 h-3.5" />
@@ -207,7 +212,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Quotes
+              {t.quotes}
             </span>
             <div className="w-6 h-6 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center">
               <FileText className="w-3.5 h-3.5" />
@@ -218,7 +223,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {stats.totalQuotations}
             </div>
             <div className="text-[10px] text-indigo-600 font-semibold mt-0.5">
-              {stats.acceptedQuotations} accepted
+              {stats.acceptedQuotations} {tx('accepted', 'បានយល់ព្រម')}
             </div>
           </div>
         </div>
@@ -227,7 +232,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs hover:border-emerald-300 transition-colors">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Invoices
+              {t.invoices}
             </span>
             <div className="w-6 h-6 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <Receipt className="w-3.5 h-3.5" />
@@ -238,7 +243,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {stats.totalInvoices}
             </div>
             <div className="text-[10px] text-emerald-700 font-semibold mt-0.5">
-              ${stats.totalInvoiced.toFixed(2)} billed
+              ${stats.totalInvoiced.toFixed(2)} {tx('billed', 'បានចេញវិក្កយបត្រ')}
             </div>
           </div>
         </div>
@@ -253,20 +258,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-indigo-600" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Recent Quotes
+                  {t.recentQuotes}
                 </h3>
               </div>
               <button
                 onClick={onNavigateToQuotes}
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5"
+                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 cursor-pointer"
               >
-                <span>View all</span>
+                <span>{t.viewAll}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {recentQuotes.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-6 text-center">No quotes yet.</p>
+              <p className="text-xs text-slate-400 italic py-6 text-center">
+                {tx('No quotes yet.', 'មិនទាន់មានសម្រង់តម្លៃនៅឡើយទេ។')}
+              </p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {recentQuotes.slice(0, 5).map((quote) => {
@@ -285,7 +292,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <StatusBadge status={quote.status} lang={lang} size="sm" />
                         </div>
                         <div className="text-[11px] text-slate-500 truncate max-w-[140px]">
-                          {client ? client.name : 'Client'}
+                          {client ? client.name : tx('Client', 'អតិថិជន')}
                         </div>
                       </div>
                       <div className="text-right">
@@ -306,10 +313,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="pt-3 border-t border-slate-100 mt-3">
             <button
               onClick={onCreateQuote}
-              className="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1"
+              className="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Create Quote</span>
+              <span>+ {t.createQuote}</span>
             </button>
           </div>
         </div>
@@ -321,20 +328,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="flex items-center gap-2">
                 <Receipt className="w-4 h-4 text-emerald-600" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Recent Invoices
+                  {t.recentInvoices}
                 </h3>
               </div>
               <button
                 onClick={onNavigateToInvoices}
-                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5"
+                className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 cursor-pointer"
               >
-                <span>View all</span>
+                <span>{t.viewAll}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
             {recentInvoices.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-6 text-center">No invoices yet.</p>
+              <p className="text-xs text-slate-400 italic py-6 text-center">
+                {tx('No invoices yet.', 'មិនទាន់មានវិក្កយបត្រនៅឡើយទេ។')}
+              </p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {recentInvoices.slice(0, 5).map((inv) => {
@@ -356,7 +365,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           <StatusBadge status={inv.status} lang={lang} size="sm" />
                         </div>
                         <div className="text-[11px] text-slate-500 truncate max-w-[140px]">
-                          {client ? client.name : 'Client'}
+                          {client ? client.name : tx('Client', 'អតិថិជន')}
                         </div>
                       </div>
                       <div className="text-right flex items-center gap-2">
@@ -366,17 +375,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                           </div>
                           {hasDue ? (
                             <div className="text-[10px] font-mono font-bold text-red-600">
-                              Due ${inv.outstandingBalance.toFixed(2)}
+                              {tx('Due', 'ជំពាក់')} ${inv.outstandingBalance.toFixed(2)}
                             </div>
                           ) : (
-                            <div className="text-[10px] font-bold text-emerald-600">Paid</div>
+                            <div className="text-[10px] font-bold text-emerald-600">{t.paid}</div>
                           )}
                         </div>
                         {hasDue && (
                           <button
                             onClick={() => onRecordPayment(inv)}
-                            className="p-1 text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors"
-                            title="Record Payment"
+                            className="p-1 text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer"
+                            title={t.recordPayment}
                           >
                             <CreditCard className="w-3 h-3" />
                           </button>
@@ -392,10 +401,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="pt-3 border-t border-slate-100 mt-3">
             <button
               onClick={onCreateInvoice}
-              className="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1"
+              className="w-full py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>+ Create Invoice</span>
+              <span>+ {t.createInvoice}</span>
             </button>
           </div>
         </div>
@@ -407,22 +416,24 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-violet-600" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Recent Payments
+                  {tx('Recent Payments', 'ការបង់ប្រាក់ថ្មីៗ')}
                 </h3>
               </div>
               {onNavigateToPayments && (
                 <button
                   onClick={onNavigateToPayments}
-                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5"
+                  className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-0.5 cursor-pointer"
                 >
-                  <span>Ledger</span>
+                  <span>{tx('Ledger', 'បញ្ជី')}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
             {recentPayments.length === 0 ? (
-              <p className="text-xs text-slate-400 italic py-6 text-center">No payment entries recorded yet.</p>
+              <p className="text-xs text-slate-400 italic py-6 text-center">
+                {tx('No payment entries recorded yet.', 'មិនទាន់មានកំណត់ត្រាការបង់ប្រាក់នៅឡើយទេ។')}
+              </p>
             ) : (
               <div className="divide-y divide-slate-100">
                 {recentPayments.slice(0, 5).map((p) => {
@@ -434,10 +445,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     >
                       <div>
                         <div className="font-bold text-xs text-slate-900">
-                          {formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod)}
+                          {formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod, lang)}
                         </div>
                         <div className="text-[10px] font-mono text-slate-400">
-                          {p.reference || (inv ? inv.invoiceNumber : 'Direct Transfer')}
+                          {p.reference || (inv ? inv.invoiceNumber : tx('Direct Transfer', 'ផ្ទេរប្រាក់ផ្ទាល់'))}
                         </div>
                       </div>
                       <div className="text-right">
@@ -459,9 +470,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {onNavigateToPayments ? (
               <button
                 onClick={onNavigateToPayments}
-                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1"
+                className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer"
               >
-                <span>View All Payments</span>
+                <span>{tx('View All Payments', 'មើលការបង់ប្រាក់ទាំងអស់')}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             ) : (

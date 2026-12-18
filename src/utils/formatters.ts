@@ -125,24 +125,26 @@ export function calculateTotals(
 
 export function formatPaymentMethodLabel(
   method: string,
-  customMethod?: string
+  customMethod?: string,
+  lang: 'en' | 'km' = 'en'
 ): string {
   if (method === 'other' && customMethod) return customMethod;
+  const isKm = lang === 'km';
   switch (method) {
     case 'aba_bank':
-      return 'ABA Bank';
+      return isKm ? 'ធនាគារ ABA' : 'ABA Bank';
     case 'acleda_bank':
-      return 'ACLEDA Bank';
+      return isKm ? 'ធនាគារ អេស៊ីលីដា (ACLEDA)' : 'ACLEDA Bank';
     case 'wing':
-      return 'Wing Bank';
+      return isKm ? 'ធនាគារ វីង (Wing)' : 'Wing Bank';
     case 'truemoney':
-      return 'TrueMoney';
+      return isKm ? 'ទ្រូម៉ាន់នី (TrueMoney)' : 'TrueMoney';
     case 'cash':
-      return 'Cash';
+      return isKm ? 'សាច់ប្រាក់សុទ្ធ' : 'Cash';
     case 'bank_transfer':
-      return 'Bank Transfer';
+      return isKm ? 'ផ្ទេរប្រាក់តាមធនាគារ' : 'Bank Transfer';
     case 'other':
-      return 'Other';
+      return isKm ? 'ផ្សេងៗ' : 'Other';
     default:
       return method.replace(/_/g, ' ');
   }

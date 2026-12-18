@@ -12,6 +12,7 @@ import {
   Payment,
 } from './types';
 import { db } from './services/db';
+import { pickLang } from './services/i18n';
 
 // Navigation & Layout
 import { Navbar } from './components/common/Navbar';
@@ -47,6 +48,15 @@ import { ServiceModal } from './components/services/ServiceModal';
 import { RecordPaymentModal } from './components/invoices/RecordPaymentModal';
 
 const SESSION_KEY = 'quoteme_session_active';
+const LANG_KEY = 'quoteme_lang';
+
+const readStoredLang = (): Language => {
+  try {
+    return localStorage.getItem(LANG_KEY) === 'km' ? 'km' : 'en';
+  } catch {
+    return 'en';
+  }
+};
 
 const WORKSPACE_VIEWS: ReadonlySet<ViewMode> = new Set([
   'dashboard',
@@ -89,8 +99,19 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<LandingCategory>('all');
   const [hasWorkspaceAccess, setHasWorkspaceAccess] = useState<boolean>(() => readStoredSession());
   const [authNotice, setAuthNotice] = useState<string>('');
-  const [lang, setLang] = useState<Language>('en');
+  const [lang, setLang] = useState<Language>(() => readStoredLang());
   const [currencyMode, setCurrencyMode] = useState<CurrencyDisplayMode>('DUAL');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {
+      // Ignore storage errors
+    }
+    document.documentElement.lang = lang === 'km' ? 'km' : 'en';
+  }, [lang]);
+
+  const tx = useCallback((en: string, km: string) => pickLang(lang, en, km), [lang]);
 
   // Database snapshot states
   const [business, setBusiness] = useState<Business>(db.getBusinessProfile());
@@ -221,7 +242,13 @@ export default function App() {
       } else if (hash) {
         const requestedView = hash as ViewMode;
         if (WORKSPACE_VIEWS.has(requestedView) && !readStoredSession()) {
-          setAuthNotice('Please sign in, sign up, or click Get Started to access your dashboard.');
+          setAuthNotice(
+            pickLang(
+              readStoredLang(),
+              'Please sign in, sign up, or click Get Started to access your dashboard.',
+              'សូមចូលគណនី ចុះឈ្មោះ ឬចុច ចាប់ផ្តើមប្រើប្រាស់ ដើម្បីចូលទៅផ្ទាំងគ្រប់គ្រង។'
+            )
+          );
           setCurrentView('login');
           window.history.replaceState({}, '', '/#login');
         } else {
@@ -245,7 +272,10 @@ export default function App() {
   const navigate = useCallback(
     (view: ViewMode) => {
       if (WORKSPACE_VIEWS.has(view) && !hasWorkspaceAccess && !readStoredSession()) {
-        const msg = 'Please sign in, sign up, or click Get Started to access your dashboard.';
+        const msg = tx(
+          'Please sign in, sign up, or click Get Started to access your dashboard.',
+          'សូមចូលគណនី ចុះឈ្មោះ ឬចុច ចាប់ផ្តើមប្រើប្រាស់ ដើម្បីចូលទៅផ្ទាំងគ្រប់គ្រង។'
+        );
         setAuthNotice(msg);
         showToast(msg, 'info');
         setCurrentView('login');
@@ -266,7 +296,7 @@ export default function App() {
         window.location.hash = view;
       }
     },
-    [hasWorkspaceAccess, showToast]
+    [hasWorkspaceAccess, showToast, tx]
   );
 
   const openCategories = useCallback((category: LandingCategory = 'all') => {
@@ -287,7 +317,10 @@ export default function App() {
       activateSession();
       navigate('dashboard');
     } else {
-      const msg = 'Please sign in, sign up, or click Get Started to access your dashboard.';
+      const msg = tx(
+        'Please sign in, sign up, or click Get Started to access your dashboard.',
+        'សូមចូលគណនី ចុះឈ្មោះ ឬចុច ចាប់ផ្តើមប្រើប្រាស់ ដើម្បីចូលទៅផ្ទាំងគ្រប់គ្រង។'
+      );
       setAuthNotice(msg);
       showToast(msg, 'info');
       setCurrentView('login');
@@ -295,7 +328,7 @@ export default function App() {
       setPublicInvoiceId(null);
       window.history.replaceState({}, '', '/#login');
     }
-  }, [activateSession, hasWorkspaceAccess, navigate, showToast]);
+  }, [activateSession, hasWorkspaceAccess, navigate, showToast, tx]);
 
   const handleGetStarted = useCallback(() => {
     activateSession();
@@ -311,8 +344,8 @@ export default function App() {
     setHasWorkspaceAccess(false);
     setAuthNotice('');
     navigate('landing');
-    showToast('Signed out of workspace.', 'info');
-  }, [navigate, showToast]);
+    showToast(tx('Signed out of workspace.', 'បានចាកចេញពីកន្លែងធ្វើការ។'), 'info');
+  }, [navigate, showToast, tx]);
 
   // 1-Click Convert Quote to Invoice
   const handleConvertToInvoice = (quoteId: string) => {
@@ -321,9 +354,18 @@ export default function App() {
       refreshData();
       setSelectedInvoice(newInvoice);
       setCurrentView('preview-invoice');
-      showToast(`Invoice ${newInvoice.invoiceNumber} ready!`, 'success');
+      showToast(
+        tx(
+          `Invoice ${newInvoice.invoiceNumber} ready!`,
+          `វិក្កយបត្រ ${newInvoice.invoiceNumber} រួចរាល់ហើយ!`
+        ),
+        'success'
+      );
     } catch (err: any) {
-      showToast(err?.message || 'Failed to convert quotation.', 'error');
+      showToast(
+        err?.message || tx('Failed to convert quotation.', 'បរាជ័យក្នុងការបំប្លែងសម្រង់តម្លៃ។'),
+        'error'
+      );
     }
   };
 
@@ -338,7 +380,7 @@ export default function App() {
   const handleOpenEditPayment = (payment: Payment) => {
     const inv = invoices.find((i) => i.id === payment.invoiceId);
     if (!inv) {
-      showToast('Linked invoice could not be found.', 'error');
+      showToast(tx('Linked invoice could not be found.', 'រកមិនឃើញវិក្កយបត្រដែលភ្ជាប់មកជាមួយទេ។'), 'error');
       return;
     }
     setPaymentSelectorInvoices(undefined);
@@ -350,7 +392,10 @@ export default function App() {
   const handleDeletePayment = (paymentId: string) => {
     if (db.deletePayment(paymentId)) {
       refreshData();
-      showToast('Payment deleted and invoice balance updated.', 'success');
+      showToast(
+        tx('Payment deleted and invoice balance updated.', 'បានលុបការបង់ប្រាក់ និងធ្វើបច្ចុប្បន្នភាពសមតុល្យវិក្កយបត្រ។'),
+        'success'
+      );
     }
   };
 
@@ -399,9 +444,14 @@ export default function App() {
       return (
         <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-6 text-center">
           <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-md max-w-md w-full">
-            <h2 className="text-xl font-bold text-slate-900 mb-2">Quotation Not Found</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">
+              {tx('Quotation Not Found', 'រកមិនឃើញសម្រង់តម្លៃទេ')}
+            </h2>
             <p className="text-xs text-slate-500 mb-6">
-              The quotation link you accessed might be expired or invalid.
+              {tx(
+                'The quotation link you accessed might be expired or invalid.',
+                'តំណសម្រង់តម្លៃដែលអ្នកបានបើកអាចផុតកំណត់ ឬមិនត្រឹមត្រូវ។'
+              )}
             </p>
             <button
               type="button"
@@ -411,7 +461,9 @@ export default function App() {
               }}
               className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold cursor-pointer"
             >
-              {hasWorkspaceAccess ? 'Go to Dashboard' : 'Back to Home'}
+              {hasWorkspaceAccess
+                ? tx('Go to Dashboard', 'ទៅផ្ទាំងគ្រប់គ្រង')
+                : tx('Back to Home', 'ត្រឡប់ទៅទំព័រដើម')}
             </button>
           </div>
         </div>
@@ -425,6 +477,8 @@ export default function App() {
         quotation={publicQuote}
         business={business}
         client={publicClient}
+        initialLang={lang}
+        onLanguageChange={setLang}
         onBackToApp={() => {
           setPublicQuoteShareId(null);
           navigate('quotes');
@@ -453,9 +507,14 @@ export default function App() {
       return (
         <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-6 text-center">
           <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-md max-w-md w-full">
-            <h2 className="text-xl font-bold text-slate-900 mb-2">Invoice Not Found</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">
+              {tx('Invoice Not Found', 'រកមិនឃើញវិក្កយបត្រទេ')}
+            </h2>
             <p className="text-xs text-slate-500 mb-6">
-              The requested invoice could not be loaded.
+              {tx(
+                'The requested invoice could not be loaded.',
+                'មិនអាចផ្ទុកវិក្កយបត្រដែលបានស្នើសុំបានទេ។'
+              )}
             </p>
             <button
               type="button"
@@ -465,7 +524,9 @@ export default function App() {
               }}
               className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold cursor-pointer"
             >
-              {hasWorkspaceAccess ? 'Go to Dashboard' : 'Back to Home'}
+              {hasWorkspaceAccess
+                ? tx('Go to Dashboard', 'ទៅផ្ទាំងគ្រប់គ្រង')
+                : tx('Back to Home', 'ត្រឡប់ទៅទំព័រដើម')}
             </button>
           </div>
         </div>
@@ -479,6 +540,8 @@ export default function App() {
         invoice={inv}
         business={business}
         client={client}
+        initialLang={lang}
+        onLanguageChange={setLang}
         onBackToApp={() => {
           setPublicInvoiceId(null);
           navigate('invoices');
@@ -613,6 +676,7 @@ export default function App() {
         <OnboardingView
           initialBusiness={business}
           lang={lang}
+          onSelectLanguage={setLang}
           onComplete={(updatedBusiness, selectedServices) => {
             activateSession();
             db.updateBusinessProfile(updatedBusiness);
@@ -620,10 +684,10 @@ export default function App() {
               if (srv.name && srv.defaultPrice) {
                 db.createService({
                   name: srv.name,
-                  description: 'Standard service deliverable',
+                  description: tx('Standard service deliverable', 'កញ្ចប់សេវាកម្មស្តង់ដារ'),
                   defaultPrice: srv.defaultPrice,
                   currency: srv.currency || 'USD',
-                  category: srv.category || 'General',
+                  category: srv.category || tx('General', 'ទូទៅ'),
                 });
               }
             });
@@ -646,7 +710,13 @@ export default function App() {
       <>
         <LoginPage
           lang={lang}
-          notice={authNotice || 'Please sign in, sign up, or click Get Started to access your dashboard.'}
+          notice={
+            authNotice ||
+            tx(
+              'Please sign in, sign up, or click Get Started to access your dashboard.',
+              'សូមចូលគណនី ចុះឈ្មោះ ឬចុច ចាប់ផ្តើមប្រើប្រាស់ ដើម្បីចូលទៅផ្ទាំងគ្រប់គ្រង។'
+            )
+          }
           onLoginSuccess={(email) => {
             activateSession();
             if (email && !business.email) {
@@ -769,25 +839,28 @@ export default function App() {
               onDuplicateQuote={(id) => {
                 const dup = db.duplicateQuotation(id);
                 refreshData();
-                if (dup) {
-                  setSelectedQuote(dup);
-                  setCurrentView('edit-quote');
-                  showToast(`Duplicated as ${dup.quoteNumber}`, 'success');
-                }
-              }}
-              onStatusChange={(id, status) => {
-                db.updateQuotationStatus(id, status);
-                refreshData();
-              }}
-              onDeleteQuote={(id) => {
-                db.deleteQuotation(id);
-                refreshData();
-                showToast('Quotation deleted.', 'info');
-              }}
-              onConvertToInvoice={handleConvertToInvoice}
-              onOpenClientPortal={handleOpenClientQuotePortal}
-              onNotify={showToast}
-            />
+                  if (dup) {
+                    setSelectedQuote(dup);
+                    setCurrentView('edit-quote');
+                    showToast(
+                      tx(`Duplicated as ${dup.quoteNumber}`, `បានចម្លងជា ${dup.quoteNumber}`),
+                      'success'
+                    );
+                  }
+                }}
+                onStatusChange={(id, status) => {
+                  db.updateQuotationStatus(id, status);
+                  refreshData();
+                }}
+                onDeleteQuote={(id) => {
+                  db.deleteQuotation(id);
+                  refreshData();
+                  showToast(tx('Quotation deleted.', 'បានលុបសម្រង់តម្លៃ។'), 'info');
+                }}
+                onConvertToInvoice={handleConvertToInvoice}
+                onOpenClientPortal={handleOpenClientQuotePortal}
+                onNotify={showToast}
+              />
           )}
 
           {/* VIEW 7: CREATE QUOTE & EDIT QUOTE */}
@@ -803,7 +876,10 @@ export default function App() {
                 setSelectedQuote(savedQuote);
                 refreshData();
                 setCurrentView('preview-quote');
-                showToast(`Quotation ${savedQuote.quoteNumber} saved!`, 'success');
+                showToast(
+                  tx(`Quotation ${savedQuote.quoteNumber} saved!`, `បានរក្សាទុកសម្រង់តម្លៃ ${savedQuote.quoteNumber}!`),
+                  'success'
+                );
               }}
               onCancel={() => navigate('quotes')}
               onQuickAddClient={() => {
@@ -832,7 +908,10 @@ export default function App() {
                   if (dup) {
                     setSelectedQuote(dup);
                     setCurrentView('edit-quote');
-                    showToast(`Duplicated as ${dup.quoteNumber}`, 'success');
+                    showToast(
+                      tx(`Duplicated as ${dup.quoteNumber}`, `បានចម្លងជា ${dup.quoteNumber}`),
+                      'success'
+                    );
                   }
                 }}
                 onConvertToInvoice={handleConvertToInvoice}
@@ -847,13 +926,15 @@ export default function App() {
               />
             ) : (
               <div className="text-center py-12">
-                <p className="text-xs text-slate-500 mb-4">No quote selected.</p>
+                <p className="text-xs text-slate-500 mb-4">
+                  {tx('No quote selected.', 'មិនទាន់មានសម្រង់តម្លៃត្រូវបានជ្រើសរើសទេ។')}
+                </p>
                 <button
                   type="button"
                   onClick={() => navigate('quotes')}
                   className="text-xs font-bold text-indigo-600 cursor-pointer"
                 >
-                  ← Back to Quotes
+                  {tx('← Back to Quotes', '← ត្រឡប់ទៅសម្រង់តម្លៃ')}
                 </button>
               </div>
             )
@@ -881,7 +962,7 @@ export default function App() {
               onDeleteInvoice={(id) => {
                 db.deleteInvoice(id);
                 refreshData();
-                showToast('Invoice deleted.', 'info');
+                showToast(tx('Invoice deleted.', 'បានលុបវិក្កយបត្រ។'), 'info');
               }}
               onRecordPayment={handleOpenRecordPayment}
               onOpenPublicInvoicePortal={handleOpenPublicInvoicePortal}
@@ -902,7 +983,10 @@ export default function App() {
                 setSelectedInvoice(savedInvoice);
                 refreshData();
                 setCurrentView('preview-invoice');
-                showToast(`Invoice ${savedInvoice.invoiceNumber} saved!`, 'success');
+                showToast(
+                  tx(`Invoice ${savedInvoice.invoiceNumber} saved!`, `បានរក្សាទុកវិក្កយបត្រ ${savedInvoice.invoiceNumber}!`),
+                  'success'
+                );
               }}
               onCancel={() => navigate('invoices')}
               onQuickAddClient={() => {
@@ -940,13 +1024,15 @@ export default function App() {
               />
             ) : (
               <div className="text-center py-12">
-                <p className="text-xs text-slate-500 mb-4">No invoice selected.</p>
+                <p className="text-xs text-slate-500 mb-4">
+                  {tx('No invoice selected.', 'មិនទាន់មានវិក្កយបត្រត្រូវបានជ្រើសរើសទេ។')}
+                </p>
                 <button
                   type="button"
                   onClick={() => navigate('invoices')}
                   className="text-xs font-bold text-indigo-600 cursor-pointer"
                 >
-                  ← Back to Invoices
+                  {tx('← Back to Invoices', '← ត្រឡប់ទៅវិក្កយបត្រ')}
                 </button>
               </div>
             )
@@ -969,7 +1055,7 @@ export default function App() {
               onDeleteClient={(id) => {
                 db.deleteClient(id);
                 refreshData();
-                showToast('Client deleted.', 'info');
+                showToast(tx('Client deleted.', 'បានលុបអតិថិជន។'), 'info');
               }}
               onViewClientDetail={(client) => {
                 setDetailClient(client);
@@ -1001,8 +1087,8 @@ export default function App() {
                   total: 0,
                   currency: business.defaultCurrency,
                   khrExchangeRate: business.khrExchangeRate,
-                  paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
-                  notes: 'Thank you for your business!',
+                  paymentTerms: business.defaultPaymentTerms || tx('Payment via ABA Bank', 'បង់ប្រាក់តាមធនាគារ ABA'),
+                  notes: tx('Thank you for your business!', 'សូមអរគុណសម្រាប់ការគាំទ្ររបស់អ្នក!'),
                   status: 'draft',
                   templateStyle: business.defaultTemplate,
                 });
@@ -1056,8 +1142,8 @@ export default function App() {
                     total: 0,
                     currency: business.defaultCurrency,
                     khrExchangeRate: business.khrExchangeRate,
-                    paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
-                    notes: 'Thank you for your business!',
+                    paymentTerms: business.defaultPaymentTerms || tx('Payment via ABA Bank', 'បង់ប្រាក់តាមធនាគារ ABA'),
+                    notes: tx('Thank you for your business!', 'សូមអរគុណសម្រាប់ការគាំទ្ររបស់អ្នក!'),
                     status: 'draft',
                     templateStyle: business.defaultTemplate,
                   });
@@ -1090,8 +1176,8 @@ export default function App() {
                     total: 0,
                     currency: business.defaultCurrency,
                     khrExchangeRate: business.khrExchangeRate,
-                    paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
-                    notes: 'Thank you for working with us!',
+                    paymentTerms: business.defaultPaymentTerms || tx('Payment via ABA Bank', 'បង់ប្រាក់តាមធនាគារ ABA'),
+                    notes: tx('Thank you for working with us!', 'សូមអរគុណសម្រាប់ការសហការជាមួយយើង!'),
                     status: 'unpaid',
                     templateStyle: business.defaultTemplate,
                   });
@@ -1110,13 +1196,15 @@ export default function App() {
               />
             ) : (
               <div className="text-center py-12">
-                <p className="text-xs text-slate-500 mb-4">No clients available.</p>
+                <p className="text-xs text-slate-500 mb-4">
+                  {tx('No clients available.', 'មិនទាន់មានអតិថិជននៅឡើយទេ។')}
+                </p>
                 <button
                   type="button"
                   onClick={() => navigate('clients')}
                   className="text-xs font-bold text-indigo-600 cursor-pointer"
                 >
-                  ← Go to Clients
+                  {tx('← Go to Clients', '← ទៅបញ្ជីអតិថិជន')}
                 </button>
               </div>
             )
@@ -1139,12 +1227,18 @@ export default function App() {
               onDeleteService={(id) => {
                 db.deleteService(id);
                 refreshData();
-                showToast('Service package deleted.', 'info');
+                showToast(tx('Service package deleted.', 'បានលុបកញ្ចប់សេវាកម្ម។'), 'info');
               }}
               onAddToQuote={(service) => {
                 const defaultClient = clients[0];
                 if (!defaultClient) {
-                  showToast('Create a client first before starting a quote.', 'info');
+                  showToast(
+                    tx(
+                      'Create a client first before starting a quote.',
+                      'សូមបង្កើតអតិថិជនជាមុនសិន មុនពេលបង្កើតសម្រង់តម្លៃ។'
+                    ),
+                    'info'
+                  );
                   setEditingClient(undefined);
                   setIsClientModalOpen(true);
                   return;
@@ -1176,14 +1270,20 @@ export default function App() {
                   total: service.defaultPrice,
                   currency: business.defaultCurrency,
                   khrExchangeRate: business.khrExchangeRate,
-                  paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
-                  notes: 'Thank you for your business!',
+                  paymentTerms: business.defaultPaymentTerms || tx('Payment via ABA Bank', 'បង់ប្រាក់តាមធនាគារ ABA'),
+                  notes: tx('Thank you for your business!', 'សូមអរគុណសម្រាប់ការគាំទ្ររបស់អ្នក!'),
                   status: 'draft',
                   templateStyle: business.defaultTemplate,
                 });
                 setSelectedQuote(draftQuote);
                 setCurrentView('edit-quote');
-                showToast(`Added "${service.name}" to new draft quote.`, 'success');
+                showToast(
+                  tx(
+                    `Added "${service.name}" to new draft quote.`,
+                    `បានបន្ថែម "${service.name}" ទៅក្នុងព្រាងសម្រង់តម្លៃថ្មី។`
+                  ),
+                  'success'
+                );
               }}
             />
           )}
@@ -1203,7 +1303,13 @@ export default function App() {
                   setPaymentSelectorInvoices(unpaidInvoices);
                   setPaymentInvoice(unpaidInvoices[0]);
                 } else {
-                  showToast('All current invoices are already fully paid!', 'info');
+                  showToast(
+                    tx(
+                      'All current invoices are already fully paid!',
+                      'វិក្កយបត្របច្ចុប្បន្នទាំងអស់ត្រូវបានបង់ប្រាក់ពេញលេញរួចហើយ!'
+                    ),
+                    'info'
+                  );
                 }
               }}
               onEditPayment={handleOpenEditPayment}
@@ -1223,7 +1329,7 @@ export default function App() {
               onUpdateBusiness={(updates) => {
                 db.updateBusinessProfile(updates);
                 refreshData();
-                showToast('Default template updated!', 'success');
+                showToast(tx('Default template updated!', 'បានធ្វើបច្ចុប្បន្នភាពគំរូលំនាំដើម!'), 'success');
               }}
             />
           )}
@@ -1236,7 +1342,7 @@ export default function App() {
               onUpdateBusiness={(updated) => {
                 db.updateBusinessProfile(updated);
                 refreshData();
-                showToast('Settings saved!', 'success');
+                showToast(tx('Settings saved!', 'បានរក្សាទុកការកំណត់!'), 'success');
               }}
               onResetData={() => {
                 db.resetWorkspace();
@@ -1249,7 +1355,7 @@ export default function App() {
                 setAuthNotice('');
                 refreshData();
                 navigate('landing');
-                showToast('All workspace data cleared.', 'info');
+                showToast(tx('All workspace data cleared.', 'បានសម្អាតទិន្នន័យកន្លែងធ្វើការទាំងអស់។'), 'info');
               }}
             />
           )}
@@ -1262,7 +1368,7 @@ export default function App() {
               onUpdateBusiness={(updated) => {
                 db.updateBusinessProfile(updated);
                 refreshData();
-                showToast('Business profile saved!', 'success');
+                showToast(tx('Business profile saved!', 'បានរក្សាទុកព័ត៌មានអាជីវកម្ម!'), 'success');
               }}
             />
           )}
@@ -1287,7 +1393,10 @@ export default function App() {
         lang={lang}
         onSaved={(savedClient) => {
           refreshData();
-          showToast(`Client "${savedClient.name}" saved!`, 'success');
+          showToast(
+            tx(`Client "${savedClient.name}" saved!`, `បានរក្សាទុកអតិថិជន "${savedClient.name}"!`),
+            'success'
+          );
         }}
       />
 
@@ -1302,7 +1411,10 @@ export default function App() {
         lang={lang}
         onSaved={(savedService) => {
           refreshData();
-          showToast(`Service "${savedService.name}" saved!`, 'success');
+          showToast(
+            tx(`Service "${savedService.name}" saved!`, `បានរក្សាទុកសេវាកម្ម "${savedService.name}"!`),
+            'success'
+          );
         }}
       />
 
@@ -1322,7 +1434,9 @@ export default function App() {
         onPaymentRecorded={() => {
           refreshData();
           showToast(
-            editingPayment ? 'Payment updated!' : 'Payment recorded!',
+            editingPayment
+              ? tx('Payment updated!', 'បានធ្វើបច្ចុប្បន្នភាពការបង់ប្រាក់!')
+              : tx('Payment recorded!', 'បានកត់ត្រាការបង់ប្រាក់!'),
             'success'
           );
         }}

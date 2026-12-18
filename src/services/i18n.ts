@@ -1,5 +1,8 @@
 import { Language } from '../types';
 
+export const pickLang = (lang: Language, en: string, km: string): string =>
+  lang === 'km' ? km : en;
+
 export interface Translations {
   appName: string;
   tagline: string;
@@ -39,9 +42,16 @@ export interface Translations {
   outstandingBalance: string;
   overdueAmount: string;
   recentDocuments: string;
+  recentQuotes: string;
+  recentInvoices: string;
+  viewAll: string;
   recentPayments: string;
   activeQuotations: string;
   noRecentActivity: string;
+  notes: string;
+  actions: string;
+  tax: string;
+  addClient: string;
   // Quotation Form
   quoteDetails: string;
   quoteNumber: string;
@@ -154,9 +164,16 @@ export const translations: Record<Language, Translations> = {
     outstandingBalance: 'Outstanding Balance',
     overdueAmount: 'Overdue Amount',
     recentDocuments: 'Recent Quotations & Invoices',
+    recentQuotes: 'Recent Quotations',
+    recentInvoices: 'Recent Invoices',
+    viewAll: 'View All',
     recentPayments: 'Recent Payment Logs',
     activeQuotations: 'Active Quotations',
     noRecentActivity: 'No documents yet. Create your first quote in under 60 seconds!',
+    notes: 'Notes',
+    actions: 'Actions',
+    tax: 'Tax',
+    addClient: 'Add Client',
     quoteDetails: 'Quotation Details',
     quoteNumber: 'Quote #',
     client: 'Client',
@@ -261,9 +278,16 @@ export const translations: Record<Language, Translations> = {
     outstandingBalance: 'ប្រាក់នៅសល់មិនទាន់ទូទាត់',
     overdueAmount: 'ប្រាក់ហួសកាលកំណត់',
     recentDocuments: 'ឯកសារថ្មីៗ',
+    recentQuotes: 'សម្រង់តម្លៃថ្មីៗ',
+    recentInvoices: 'វិក្កយបត្រថ្មីៗ',
+    viewAll: 'មើលទាំងអស់',
     recentPayments: 'កំណត់ត្រាទូទាត់ថ្មីៗ',
     activeQuotations: 'សម្រង់តម្លៃសកម្ម',
     noRecentActivity: 'មិនទាន់មានឯកសារនៅឡើយទេ។ ចាប់ផ្តើមបង្កើតសម្រង់តម្លៃដំបូងក្នុងរយៈពេលក្រោម ៦០ វិនាទី!',
+    notes: 'កំណត់សម្គាល់',
+    actions: 'សកម្មភាព',
+    tax: 'ពន្ធ',
+    addClient: 'បន្ថែមអតិថិជន',
     quoteDetails: 'ព័ត៌មានលម្អិតសម្រង់តម្លៃ',
     quoteNumber: 'លេខសម្រង់តម្លៃ #',
     client: 'អតិថិជន',

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Invoice, Client, Business, Language } from '../../types';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { StatusBadge } from '../common/Badge';
 import { EmptyState } from '../common/EmptyState';
@@ -48,6 +48,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   onNotify,
 }) => {
   const t = translations[lang];
+  const tx = (en: string, km: string) => pickLang(lang, en, km);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [sharingInvoice, setSharingInvoice] = useState<Invoice | null>(null);
@@ -130,7 +131,10 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search invoices by invoice #, client, or item..."
+            placeholder={tx(
+              'Search invoices by invoice #, client, or item...',
+              'ស្វែងរកវិក្កយបត្រតាមលេខ អតិថិជន ឬមុខទំនិញ...'
+            )}
             className="w-full pl-9 pr-4 py-2.5 text-xs bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-xs outline-hidden"
           />
         </div>
@@ -143,7 +147,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               onChange={(e) => setStatusFilter(e.target.value)}
               className="bg-transparent text-xs font-semibold text-slate-700 outline-hidden cursor-pointer"
             >
-              <option value="all">All Statuses ({invoices.length})</option>
+              <option value="all">{tx('All Statuses', 'ស្ថានភាពទាំងអស់')} ({invoices.length})</option>
               <option value="unpaid">{t.unpaid}</option>
               <option value="partially_paid">{t.partiallyPaid}</option>
               <option value="paid">{t.paid}</option>
@@ -167,11 +171,14 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       {filteredInvoices.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title="No invoices found"
+          title={tx('No invoices found', 'រកមិនឃើញវិក្កយបត្រទេ')}
           description={
             searchTerm || statusFilter !== 'all'
-              ? 'Try adjusting your search query or filter.'
-              : 'Convert an accepted quotation or create an invoice manually.'
+              ? tx('Try adjusting your search query or filter.', 'សូមកែប្រែពាក្យស្វែងរក ឬតម្រង។')
+              : tx(
+                  'Convert an accepted quotation or create an invoice manually.',
+                  'បំប្លែងសម្រង់តម្លៃដែលបានយល់ព្រម ឬបង្កើតវិក្កយបត្រថ្មីដោយផ្ទាល់។'
+                )
           }
           actionLabel={t.createInvoice}
           onAction={onCreateInvoice}
@@ -202,7 +209,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                       </div>
 
                       <div className="text-xs font-semibold text-slate-700 mt-1">
-                        {client ? client.name : 'Unknown Client'}
+                        {client ? client.name : tx('Unknown Client', 'អតិថិជនមិនស្គាល់')}
                         {client?.company && (
                           <span className="text-slate-400 font-normal ml-1">
                             • {client.company}
@@ -211,7 +218,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                       </div>
 
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        Issued: {formatDate(invoice.issueDate)} • Due: {formatDate(invoice.dueDate)}
+                        {tx('Issued', 'ចេញថ្ងៃទី')}: {formatDate(invoice.issueDate)} • {tx('Due', 'ផុតកំណត់')}: {formatDate(invoice.dueDate)}
                       </div>
 
                       <div className="mt-1.5 flex flex-wrap gap-1">
@@ -234,12 +241,12 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                       </div>
                       {hasBalance ? (
                         <div className="text-xs font-mono font-bold text-red-600">
-                          Due: ${invoice.outstandingBalance.toFixed(2)}
+                          {tx('Due', 'ជំពាក់')}: ${invoice.outstandingBalance.toFixed(2)}
                         </div>
                       ) : (
                         <div className="text-xs font-mono font-semibold text-emerald-600 flex items-center gap-1 sm:justify-end">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Fully Paid</span>
+                          <span>{tx('Fully Paid', 'បានបង់ពេញលេញ')}</span>
                         </div>
                       )}
                     </div>
@@ -250,10 +257,10 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                           type="button"
                           onClick={() => onRecordPayment(invoice)}
                           className="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition-all shadow-xs flex items-center gap-1 active:scale-95 cursor-pointer"
-                          title="Record payment via ABA Bank, ACLEDA, or Cash"
+                          title={tx('Record payment via ABA Bank, ACLEDA, or Cash', 'កត់ត្រាការបង់ប្រាក់តាម ABA Bank, ACLEDA ឬសាច់ប្រាក់')}
                         >
                           <CreditCard className="w-3.5 h-3.5" />
-                          <span>Pay</span>
+                          <span>{tx('Pay', 'បង់ប្រាក់')}</span>
                         </button>
                       )}
 
@@ -261,7 +268,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                         type="button"
                         onClick={() => setSharingInvoice(invoice)}
                         className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors cursor-pointer"
-                        title="Share via Telegram / Messenger"
+                        title={tx('Share via Telegram / Messenger', 'ចែករំលែកតាម Telegram / Messenger')}
                       >
                         <Share2 className="w-4 h-4" />
                       </button>
@@ -270,7 +277,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                         type="button"
                         onClick={() => onPreviewInvoice(invoice)}
                         className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-                        title="Preview & Export 1-Page A4 PDF/Image"
+                        title={tx('Preview & Export 1-Page A4 PDF/Image', 'មើលជាមុន និងនាំចេញ PDF/រូបភាព ១ទំព័រ A4')}
                       >
                         <Eye className="w-4 h-4" />
                       </button>
@@ -279,7 +286,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                         type="button"
                         onClick={() => onEditInvoice(invoice)}
                         className="p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors cursor-pointer"
-                        title="Edit Invoice"
+                        title={tx('Edit Invoice', 'កែសម្រួលវិក្កយបត្រ')}
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -289,7 +296,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                           type="button"
                           onClick={() => onOpenPublicInvoicePortal(invoice.publicShareId)}
                           className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors cursor-pointer"
-                          title="Open Public Invoice Portal"
+                          title={tx('Open Public Invoice Portal', 'បើកទំព័រវិក្កយបត្រសាធារណៈ')}
                         >
                           <ExternalLink className="w-4 h-4" />
                         </button>
@@ -299,7 +306,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                         type="button"
                         onClick={() => setDeletingInvoice(invoice)}
                         className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-                        title="Delete Invoice"
+                        title={tx('Delete Invoice', 'លុបវិក្កយបត្រ')}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -321,6 +328,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           business={business}
           client={clientMap.get(sharingInvoice.clientId)}
           isInvoice={true}
+          lang={lang}
           onOpenPortal={onOpenPublicInvoicePortal}
           onNotify={onNotify}
         />
@@ -335,13 +343,17 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             onDeleteInvoice(deletingInvoice.id);
           }
         }}
-        title="Delete Invoice"
+        lang={lang}
+        title={tx('Delete Invoice', 'លុបវិក្កយបត្រ')}
         message={
           deletingInvoice
-            ? `Delete invoice ${deletingInvoice.invoiceNumber}? Any recorded payment entries linked to this invoice will also be removed.`
+            ? tx(
+                `Delete invoice ${deletingInvoice.invoiceNumber}? Any recorded payment entries linked to this invoice will also be removed.`,
+                `លុបវិក្កយបត្រ ${deletingInvoice.invoiceNumber}? កំណត់ត្រាការបង់ប្រាក់ទាំងអស់ដែលភ្ជាប់ជាមួយវិក្កយបត្រនេះនឹងត្រូវលុបផងដែរ។`
+              )
             : ''
         }
-        confirmLabel="Delete Invoice"
+        confirmLabel={tx('Delete Invoice', 'លុបវិក្កយបត្រ')}
         variant="danger"
       />
     </div>

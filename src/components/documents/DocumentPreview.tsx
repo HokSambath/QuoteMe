@@ -11,7 +11,7 @@ import {
 import { TemplateMinimal } from './TemplateMinimal';
 import { TemplateCreator } from './TemplateCreator';
 import { TemplateProfessional } from './TemplateProfessional';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 import {
   exportDocumentAsImage,
   exportDocumentAsPdf,
@@ -83,10 +83,15 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
   const previewContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setDocLang(initialLang);
+  }, [initialLang]);
+
+  useEffect(() => {
     setCurrentTemplate(doc.templateStyle || business.defaultTemplate || 'creator');
   }, [doc.id, doc.templateStyle, business.defaultTemplate]);
 
   const t = translations[docLang];
+  const tx = (en: string, km: string) => pickLang(docLang, en, km);
   const docNumber = isInvoice
     ? (doc as Invoice).invoiceNumber
     : (doc as Quotation).quoteNumber;
@@ -109,9 +114,15 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     try {
       setIsExporting('pdf');
       await exportDocumentAsPdf(el, docNumber);
-      onNotify?.(`${docNumber}.pdf saved as 1-page A4!`, 'success');
+      onNotify?.(
+        tx(`${docNumber}.pdf saved as 1-page A4!`, `បានរក្សាទុក ${docNumber}.pdf ជាទម្រង់ A4 ១ទំព័រ!`),
+        'success'
+      );
     } catch {
-      onNotify?.('Failed to generate PDF. Try using Print A4 instead.', 'error');
+      onNotify?.(
+        tx('Failed to generate PDF. Try using Print A4 instead.', 'បរាជ័យក្នុងការបង្កើត PDF។ សូមសាកល្បងបោះពុម្ព A4 ជំនួសវិញ។'),
+        'error'
+      );
     } finally {
       setIsExporting(null);
     }
@@ -123,9 +134,15 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
     try {
       setIsExporting('image');
       await exportDocumentAsImage(el, docNumber);
-      onNotify?.(`${docNumber}.png saved in 1-page A4 format!`, 'success');
+      onNotify?.(
+        tx(`${docNumber}.png saved in 1-page A4 format!`, `បានរក្សាទុក ${docNumber}.png ជាទម្រង់ A4 ១ទំព័រ!`),
+        'success'
+      );
     } catch {
-      onNotify?.('Failed to export image. Please try again.', 'error');
+      onNotify?.(
+        tx('Failed to export image. Please try again.', 'បរាជ័យក្នុងការនាំចេញរូបភាព។ សូមព្យាយាមម្តងទៀត។'),
+        'error'
+      );
     } finally {
       setIsExporting(null);
     }
@@ -172,7 +189,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  {style}
+                  {style === 'creator'
+                    ? tx('Creator', 'អ្នកបង្កើតមាតិកា')
+                    : style === 'minimal'
+                    ? tx('Minimal', 'សាមញ្ញ')
+                    : tx('Professional', 'វិជ្ជាជីវៈ')}
                 </button>
               ))}
             </div>
@@ -213,7 +234,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 className="px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <Edit2 className="w-3.5 h-3.5 text-slate-500" />
-                <span>Edit</span>
+                <span>{t.edit}</span>
               </button>
             )}
 
@@ -223,7 +244,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 onClick={onDuplicate}
                 className="px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition-all flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
-                <span>Duplicate</span>
+                <span>{t.duplicate}</span>
               </button>
             )}
 
@@ -232,10 +253,14 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 type="button"
                 onClick={() => onOpenClientPortal(doc.publicShareId)}
                 className="px-3 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 shadow-xs cursor-pointer"
-                title={isInvoice ? 'Open Client Invoice Portal' : 'Open Client Quote Portal'}
+                title={
+                  isInvoice
+                    ? tx('Open Client Invoice Portal', 'បើកទំព័រវិក្កយបត្រសម្រាប់អតិថិជន')
+                    : tx('Open Client Quote Portal', 'បើកទំព័រសម្រង់តម្លៃសម្រាប់អតិថិជន')
+                }
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Client Portal</span>
+                <span>{tx('Client Portal', 'ទំព័រអតិថិជន')}</span>
               </button>
             )}
 
@@ -266,7 +291,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         {/* Second Row: Dedicated 1-Page A4 Export & Telegram/Messenger Share Bar */}
         <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <span className="text-[11px] font-semibold text-slate-500">
-            Single-Page A4 Export &amp; Direct Client Sharing
+            {tx('Single-Page A4 Export & Direct Client Sharing', 'នាំចេញជា ១ទំព័រ A4 និងចែករំលែកផ្ទាល់ទៅអតិថិជន')}
           </span>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -277,7 +302,11 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               className="px-3.5 py-2 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-50"
             >
               <ImageIcon className="w-3.5 h-3.5" />
-              <span>{isExporting === 'image' ? 'Saving PNG...' : 'Save Image (PNG)'}</span>
+              <span>
+                {isExporting === 'image'
+                  ? tx('Saving PNG...', 'កំពុងរក្សាទុក PNG...')
+                  : tx('Save Image (PNG)', 'រក្សាទុកជារូបភាព (PNG)')}
+              </span>
             </button>
 
             <button
@@ -287,17 +316,21 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               className="px-3.5 py-2 text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition-all flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer disabled:opacity-50"
             >
               <FileDown className="w-3.5 h-3.5" />
-              <span>{isExporting === 'pdf' ? 'Saving PDF...' : 'Save PDF (1-Page A4)'}</span>
+              <span>
+                {isExporting === 'pdf'
+                  ? tx('Saving PDF...', 'កំពុងរក្សាទុក PDF...')
+                  : tx('Save PDF (1-Page A4)', 'រក្សាទុក PDF (១ទំព័រ A4)')}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={handlePrint}
               className="px-3 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer"
-              title="Open browser print dialog (1-Page A4)"
+              title={tx('Open browser print dialog (1-Page A4)', 'បើកផ្ទាំងបោះពុម្ព (១ទំព័រ A4)')}
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print A4</span>
+              <span>{tx('Print A4', 'បោះពុម្ព A4')}</span>
             </button>
 
             <button
@@ -306,7 +339,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
               className="px-3.5 py-2 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition-all flex items-center gap-1.5 shadow-xs active:scale-95 cursor-pointer"
             >
               <Share2 className="w-3.5 h-3.5" />
-              <span>Share (Telegram / Messenger)</span>
+              <span>{tx('Share (Telegram / Messenger)', 'ចែករំលែក (Telegram / Messenger)')}</span>
             </button>
           </div>
         </div>
@@ -350,12 +383,12 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-emerald-600" />
-                <span>Payment History ({payments.length})</span>
+                <span>{tx('Payment History', 'ប្រវត្តិការបង់ប្រាក់')} ({payments.length})</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Total: <strong className="font-mono text-slate-900">${invoice.total.toFixed(2)}</strong> •{' '}
-                Paid: <strong className="font-mono text-emerald-700">${invoice.paidAmount.toFixed(2)}</strong> •{' '}
-                Balance: <strong className="font-mono text-rose-600">${invoice.outstandingBalance.toFixed(2)}</strong>
+                {t.total}: <strong className="font-mono text-slate-900">${invoice.total.toFixed(2)}</strong> •{' '}
+                {t.paid}: <strong className="font-mono text-emerald-700">${invoice.paidAmount.toFixed(2)}</strong> •{' '}
+                {tx('Balance', 'សមតុល្យ')}: <strong className="font-mono text-rose-600">${invoice.outstandingBalance.toFixed(2)}</strong>
               </p>
             </div>
 
@@ -366,31 +399,34 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                 className="px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Payment</span>
+                <span>{tx('Add Payment', 'បន្ថែមការបង់ប្រាក់')}</span>
               </button>
             ) : (
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Paid in Full</span>
+                <span>{tx('Paid in Full', 'បានបង់ពេញលេញ')}</span>
               </span>
             )}
           </div>
 
           {payments.length === 0 ? (
             <p className="text-xs text-slate-400 italic py-4 text-center">
-              No payments recorded yet for {invoice.invoiceNumber}.
+              {tx(
+                `No payments recorded yet for ${invoice.invoiceNumber}.`,
+                `មិនទាន់មានកំណត់ត្រាការបង់ប្រាក់សម្រាប់ ${invoice.invoiceNumber} នៅឡើយទេ។`
+              )}
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
                   <tr>
-                    <th className="py-2.5 px-3">Date</th>
-                    <th className="py-2.5 px-3">Method</th>
-                    <th className="py-2.5 px-3">Reference</th>
-                    <th className="py-2.5 px-3">Notes</th>
-                    <th className="py-2.5 px-3 text-right">Amount</th>
-                    <th className="py-2.5 px-3 text-right">Actions</th>
+                    <th className="py-2.5 px-3">{tx('Date', 'កាលបរិច្ឆេទ')}</th>
+                    <th className="py-2.5 px-3">{tx('Method', 'វិធីបង់ប្រាក់')}</th>
+                    <th className="py-2.5 px-3">{tx('Reference', 'លេខយោង')}</th>
+                    <th className="py-2.5 px-3">{t.notes}</th>
+                    <th className="py-2.5 px-3 text-right">{t.amount}</th>
+                    <th className="py-2.5 px-3 text-right">{t.actions}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -401,7 +437,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                       </td>
                       <td className="py-2.5 px-3">
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                          {formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod)}
+                          {formatPaymentMethodLabel(p.paymentMethod, p.customPaymentMethod, docLang)}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 font-mono text-slate-500">
@@ -420,7 +456,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                               type="button"
                               onClick={() => onEditPayment(p)}
                               className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
-                              title="Edit Payment"
+                              title={tx('Edit Payment', 'កែសម្រួលការបង់ប្រាក់')}
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
@@ -430,7 +466,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
                               type="button"
                               onClick={() => setDeletingPayment(p)}
                               className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                              title="Delete Payment"
+                              title={tx('Delete Payment', 'លុបការបង់ប្រាក់')}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -454,6 +490,7 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
         business={business}
         client={client}
         isInvoice={isInvoice}
+        lang={docLang}
         documentElementRef={previewContainerRef}
         onOpenPortal={onOpenClientPortal}
         onNotify={onNotify}
@@ -468,15 +505,21 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             onDeletePayment(deletingPayment.id);
           }
         }}
-        title="Delete Payment Entry"
+        lang={docLang}
+        title={tx('Delete Payment Entry', 'លុបកំណត់ត្រាការបង់ប្រាក់')}
         message={
           deletingPayment
-            ? `Remove the $${deletingPayment.amount.toFixed(2)} payment recorded on ${formatDate(
-                deletingPayment.date
-              )}? The invoice balance and status will recalculate automatically.`
+            ? tx(
+                `Remove the $${deletingPayment.amount.toFixed(2)} payment recorded on ${formatDate(
+                  deletingPayment.date
+                )}? The invoice balance and status will recalculate automatically.`,
+                `លុបការបង់ប្រាក់ $${deletingPayment.amount.toFixed(2)} ដែលបានកត់ត្រានៅថ្ងៃ ${formatDate(
+                  deletingPayment.date
+                )}? សមតុល្យ និងស្ថានភាពវិក្កយបត្រនឹងគណនាឡើងវិញដោយស្វ័យប្រវត្តិ។`
+              )
             : ''
         }
-        confirmLabel="Delete Payment"
+        confirmLabel={tx('Delete Payment', 'លុបការបង់ប្រាក់')}
         variant="danger"
       />
     </div>

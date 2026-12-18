@@ -9,7 +9,7 @@ import {
   TemplateStyle,
 } from '../../types';
 import { db } from '../../services/db';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 import {
   formatCurrency,
   getTodayDateString,
@@ -49,6 +49,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
   onQuickAddClient,
 }) => {
   const t = translations[lang];
+  const tx = (en: string, km: string) => pickLang(lang, en, km);
 
   // Core state
   const [clientId, setClientId] = useState<string>(
@@ -192,7 +193,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
     e.preventDefault();
 
     if (!clientId) {
-      setErrorMsg('Please select or create a client first.');
+      setErrorMsg(tx('Please select or create a client first.', 'សូមជ្រើសរើស ឬបង្កើតអតិថិជនជាមុនសិន។'));
       return;
     }
     setErrorMsg('');
@@ -265,7 +266,10 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
               {initialInvoice ? t.edit : t.createInvoice}
             </h2>
             <p className="text-xs text-slate-500">
-              Issue an invoice with automated KHQR payment tracking
+              {tx(
+                'Issue an invoice with automated bank transfer & payment tracking',
+                'ចេញវិក្កយបត្រជាមួយព័ត៌មានផ្ទេរប្រាក់ធនាគារ និងតាមដានការបង់ប្រាក់'
+              )}
             </p>
           </div>
         </div>
@@ -273,7 +277,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
         {/* Live Total Pill */}
         <div className="hidden sm:flex flex-col items-end bg-emerald-50 border border-emerald-200/80 px-4 py-2 rounded-2xl">
           <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">
-            Total Billed
+            {tx('Total Billed', 'សរុបវិក្កយបត្រ')}
           </span>
           <span className="text-sm font-black text-emerald-950 font-mono">
             {formatCurrency(total, business.defaultCurrency, 'DUAL', business.khrExchangeRate)}
@@ -290,7 +294,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
         {/* Step 1: Client & Dates Card */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-indigo-600">
-            1. Client & Invoice Dates
+            {tx('1. Client & Invoice Dates', '១. អតិថិជន និងកាលបរិច្ឆេទវិក្កយបត្រ')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
@@ -318,10 +322,10 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                 <button
                   type="button"
                   onClick={onQuickAddClient}
-                  className="px-3 py-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0"
+                  className="px-3 py-2 text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0 cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span className="hidden md:inline">New</span>
+                  <span className="hidden md:inline">{tx('New', 'ថ្មី')}</span>
                 </button>
               </div>
             </div>
@@ -374,12 +378,12 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-indigo-600">
-              2. Items & Services
+              {tx('2. Items & Services', '២. មុខទំនិញ និងសេវាកម្ម')}
             </h3>
             <button
               type="button"
               onClick={() => setIsServicePickerOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
               <span>{t.addFromServices}</span>
@@ -397,7 +401,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                     <input
                       type="text"
                       required
-                      placeholder="Item or deliverable description..."
+                      placeholder={tx('Item or deliverable description...', 'ឈ្មោះមុខទំនិញ ឬសេវាកម្ម...')}
                       value={item.name}
                       onChange={(e) =>
                         handleItemChange(index, 'name', e.target.value)
@@ -406,7 +410,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                     />
                     <input
                       type="text"
-                      placeholder="Optional notes or specifications..."
+                      placeholder={tx('Optional notes or specifications...', 'កំណត់សម្គាល់ ឬលក្ខណៈបច្ចេកទេសបន្ថែម...')}
                       value={item.description || ''}
                       onChange={(e) =>
                         handleItemChange(index, 'description', e.target.value)
@@ -482,7 +486,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
         {/* Step 3: Discounts & Financials */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-indigo-600">
-            3. Financials & Taxes
+            {tx('3. Financials & Taxes', '៣. ហិរញ្ញវត្ថុ និងពន្ធ')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
@@ -490,7 +494,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Discount Type
+                    {tx('Discount Type', 'ប្រភេទបញ្ចុះតម្លៃ')}
                   </label>
                   <select
                     value={discountType}
@@ -499,13 +503,13 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                     }
                     className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white"
                   >
-                    <option value="percentage">Percentage (%)</option>
-                    <option value="fixed">Fixed Amount ($)</option>
+                    <option value="percentage">{tx('Percentage (%)', 'ភាគរយ (%)')}</option>
+                    <option value="fixed">{tx('Fixed Amount ($)', 'ទឹកប្រាក់ថេរ ($)')}</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Discount Value
+                    {tx('Discount Value', 'តម្លៃបញ្ចុះ')}
                   </label>
                   <input
                     type="number"
@@ -520,7 +524,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  VAT / Tax Percentage (Optional)
+                  {tx('VAT / Tax Percentage (Optional)', 'អាករ / ពន្ធ % (ស្រេចចិត្ត)')}
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -546,13 +550,13 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
               </div>
               {discountAmount > 0 && (
                 <div className="flex justify-between text-emerald-700">
-                  <span>Discount:</span>
+                  <span>{t.discount}:</span>
                   <span className="font-mono">-${discountAmount.toFixed(2)}</span>
                 </div>
               )}
               {taxAmount > 0 && (
                 <div className="flex justify-between text-slate-600">
-                  <span>Tax ({taxPercentage}%):</span>
+                  <span>{t.tax} ({taxPercentage}%):</span>
                   <span className="font-mono">+${taxAmount.toFixed(2)}</span>
                 </div>
               )}
@@ -574,7 +578,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
         {/* Step 4: Terms & Notes */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-indigo-600">
-            4. Terms & Document Design
+            {tx('4. Terms & Document Design', '៤. លក្ខខណ្ឌ និងរចនាបថឯកសារ')}
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -604,7 +608,7 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
 
           <div className="pt-2">
             <label className="block text-xs font-bold text-slate-700 mb-2">
-              Template Style
+              {tx('Template Style', 'រចនាបថគំរូ')}
             </label>
             <div className="grid grid-cols-3 gap-3">
               {(['creator', 'minimal', 'professional'] as TemplateStyle[]).map(
@@ -613,14 +617,18 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
                     key={style}
                     type="button"
                     onClick={() => setTemplateStyle(style)}
-                    className={`p-3 rounded-xl border text-left transition-all ${
+                    className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                       templateStyle === style
                         ? 'border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-500/20 shadow-xs'
                         : 'border-slate-200 bg-white'
                     }`}
                   >
                     <div className="text-xs font-bold capitalize text-slate-900">
-                      {style}
+                      {style === 'creator'
+                        ? tx('Creator', 'អ្នកបង្កើតមាតិកា')
+                        : style === 'minimal'
+                        ? tx('Minimal', 'សាមញ្ញ')
+                        : tx('Professional', 'វិជ្ជាជីវៈ')}
                     </div>
                   </button>
                 )
@@ -634,15 +642,17 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/60 rounded-xl"
+            className="px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200/60 rounded-xl cursor-pointer"
           >
             {t.cancel}
           </button>
           <button
             type="submit"
-            className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md transition-all active:scale-95"
+            className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
           >
-            {initialInvoice ? t.saveChanges : 'Save & Preview Invoice'}
+            {initialInvoice
+              ? t.saveChanges
+              : tx('Save & Preview Invoice', 'រក្សាទុក និងមើលវិក្កយបត្រ')}
           </button>
         </div>
       </form>
@@ -652,30 +662,39 @@ export const InvoiceEditor: React.FC<InvoiceEditorProps> = ({
         isOpen={isServicePickerOpen}
         onClose={() => setIsServicePickerOpen(false)}
         title={t.addFromServices}
-        subtitle="Click any item to add to this invoice"
+        subtitle={tx('Click any item to add to this invoice', 'ចុចលើសេវាកម្មណាមួយដើម្បីបន្ថែមទៅវិក្កយបត្រនេះ')}
       >
         <div className="space-y-2">
-          {services.map((srv) => (
-            <div
-              key={srv.id}
-              onClick={() => handleSelectServiceFromLibrary(srv)}
-              className="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer flex items-center justify-between group"
-            >
-              <div>
-                <div className="text-xs font-bold text-slate-900 group-hover:text-indigo-700">
-                  {srv.name}
-                </div>
-                {srv.description && (
-                  <p className="text-[11px] text-slate-500 line-clamp-1">
-                    {srv.description}
-                  </p>
-                )}
-              </div>
-              <span className="text-sm font-black font-mono text-slate-900 group-hover:text-indigo-700">
-                ${srv.defaultPrice}
-              </span>
+          {services.length === 0 ? (
+            <div className="text-center py-8 text-xs text-slate-500">
+              {tx(
+                'No reusable services found. Create some in the Services tab!',
+                'មិនទាន់មានសេវាកម្មនៅឡើយទេ។ សូមបង្កើតក្នុងផ្ទាំង សេវាកម្ម!'
+              )}
             </div>
-          ))}
+          ) : (
+            services.map((srv) => (
+              <div
+                key={srv.id}
+                onClick={() => handleSelectServiceFromLibrary(srv)}
+                className="p-3 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 cursor-pointer flex items-center justify-between group"
+              >
+                <div>
+                  <div className="text-xs font-bold text-slate-900 group-hover:text-indigo-700">
+                    {srv.name}
+                  </div>
+                  {srv.description && (
+                    <p className="text-[11px] text-slate-500 line-clamp-1">
+                      {srv.description}
+                    </p>
+                  )}
+                </div>
+                <span className="text-sm font-black font-mono text-slate-900 group-hover:text-indigo-700">
+                  ${srv.defaultPrice}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </Modal>
     </div>

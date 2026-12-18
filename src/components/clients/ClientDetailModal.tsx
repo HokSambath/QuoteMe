@@ -2,6 +2,7 @@ import React from 'react';
 import { Client, Business, Language } from '../../types';
 import { db } from '../../services/db';
 import { Modal } from '../common/Modal';
+import { pickLang } from '../../services/i18n';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 import { StatusBadge } from '../common/Badge';
 import {
@@ -45,7 +46,11 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={client.name}
-      subtitle={client.company ? `${client.company} • Client History` : 'Client History'}
+      subtitle={
+        client.company
+          ? `${client.company} • ${pickLang(lang, 'Client History', 'ប្រវត្តិអតិថិជន')}`
+          : pickLang(lang, 'Client History', 'ប្រវត្តិអតិថិជន')
+      }
       maxWidth="2xl"
     >
       <div className="space-y-6">
@@ -54,12 +59,12 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
           <div className="space-y-1.5">
             {client.contactPerson && (
               <div className="font-semibold text-slate-800">
-                Contact: {client.contactPerson}
+                {pickLang(lang, 'Contact:', 'អ្នកទំនាក់ទំនង៖')} {client.contactPerson}
               </div>
             )}
             <div className="flex items-center gap-1.5 text-slate-600">
               <Mail className="w-3.5 h-3.5 text-slate-400" />
-              <span>{client.email || 'No email registered'}</span>
+              <span>{client.email || pickLang(lang, 'No email registered', 'មិនមានអ៊ីមែល')}</span>
             </div>
             <div className="flex items-center gap-1.5 text-slate-600 font-mono">
               <Phone className="w-3.5 h-3.5 text-slate-400" />
@@ -72,7 +77,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
               <span>
                 {client.address ? `${client.address}, ` : ''}
-                {client.cityProvince || 'Phnom Penh'}
+                {client.cityProvince || pickLang(lang, 'Phnom Penh', 'ភ្នំពេញ')}
               </span>
             </div>
             {client.notes && (
@@ -87,7 +92,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="p-3 bg-white border border-slate-200 rounded-xl">
             <span className="text-[10px] uppercase font-bold text-slate-400 block">
-              Total Billed
+              {pickLang(lang, 'Total Billed', 'សរុបវិក្កយបត្រ')}
             </span>
             <span className="text-base font-black font-mono text-slate-900 mt-0.5 block">
               {formatCurrency(history.totalBilled, business.defaultCurrency, 'USD', business.khrExchangeRate)}
@@ -96,7 +101,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
 
           <div className="p-3 bg-white border border-slate-200 rounded-xl">
             <span className="text-[10px] uppercase font-bold text-emerald-600 block">
-              Total Paid
+              {pickLang(lang, 'Total Paid', 'បានទូទាត់សរុប')}
             </span>
             <span className="text-base font-black font-mono text-emerald-700 mt-0.5 block">
               {formatCurrency(history.totalPaid, business.defaultCurrency, 'USD', business.khrExchangeRate)}
@@ -105,7 +110,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
 
           <div className="p-3 bg-white border border-slate-200 rounded-xl">
             <span className="text-[10px] uppercase font-bold text-red-600 block">
-              Outstanding
+              {pickLang(lang, 'Outstanding', 'នៅខ្វះសរុប')}
             </span>
             <span className="text-base font-black font-mono text-red-600 mt-0.5 block">
               {formatCurrency(history.outstandingBalance, business.defaultCurrency, 'USD', business.khrExchangeRate)}
@@ -118,7 +123,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-indigo-500" />
-              <span>Quotations ({history.quotes.length})</span>
+              <span>{pickLang(lang, 'Quotations', 'សម្រង់តម្លៃ')} ({history.quotes.length})</span>
             </h4>
             <button
               onClick={() => {
@@ -128,12 +133,14 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
               className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>New Quote</span>
+              <span>{pickLang(lang, 'New Quote', 'សម្រង់តម្លៃថ្មី')}</span>
             </button>
           </div>
 
           {history.quotes.length === 0 ? (
-            <p className="text-xs text-slate-400 italic py-2">No quotations created yet.</p>
+            <p className="text-xs text-slate-400 italic py-2">
+              {pickLang(lang, 'No quotations created yet.', 'មិនទាន់មានសម្រង់តម្លៃនៅឡើយទេ។')}
+            </p>
           ) : (
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {history.quotes.map((q) => (
@@ -164,11 +171,13 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
         <div className="space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
             <Receipt className="w-4 h-4 text-emerald-600" />
-            <span>Invoices ({history.invoices.length})</span>
+            <span>{pickLang(lang, 'Invoices', 'វិក្កយបត្រ')} ({history.invoices.length})</span>
           </h4>
 
           {history.invoices.length === 0 ? (
-            <p className="text-xs text-slate-400 italic py-2">No invoices created yet.</p>
+            <p className="text-xs text-slate-400 italic py-2">
+              {pickLang(lang, 'No invoices created yet.', 'មិនទាន់មានវិក្កយបត្រនៅឡើយទេ។')}
+            </p>
           ) : (
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {history.invoices.map((inv) => (
@@ -190,7 +199,7 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
                       <span className="font-mono font-bold text-slate-900">${inv.total.toFixed(2)}</span>
                       {inv.outstandingBalance > 0 && (
                         <div className="text-[10px] text-red-600 font-bold">
-                          Due: ${inv.outstandingBalance.toFixed(2)}
+                          {pickLang(lang, 'Due:', 'នៅខ្វះ៖')} ${inv.outstandingBalance.toFixed(2)}
                         </div>
                       )}
                     </div>

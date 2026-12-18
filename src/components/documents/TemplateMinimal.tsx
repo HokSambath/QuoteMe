@@ -84,7 +84,10 @@ export const TemplateMinimal: React.FC<TemplateProps> = ({
             <div className="font-medium text-slate-700">{client.company}</div>
           )}
           {client.contactPerson && (
-            <div className="text-slate-600 text-[11px]">Attn: {client.contactPerson}</div>
+            <div className="text-slate-600 text-[11px]">
+              {isKhmer ? 'អ្នកតំណាង: ' : 'Attn: '}
+              {client.contactPerson}
+            </div>
           )}
           <div className="text-slate-500 text-[11px] mt-0.5">
             {client.email} {client.phone ? `• ${client.phone}` : ''}
@@ -286,7 +289,9 @@ export const TemplateMinimal: React.FC<TemplateProps> = ({
         </div>
         <div className="text-right">
           <span className="font-serif italic text-slate-700 text-xs mr-2">{business.ownerName}</span>
-          <span className="text-[10px] uppercase tracking-wider text-slate-400">Authorized Signature</span>
+          <span className="text-[10px] uppercase tracking-wider text-slate-400">
+            {isKhmer ? 'ហត្ថលេខាអនុញ្ញាត' : 'Authorized Signature'}
+          </span>
         </div>
       </div>
     </div>

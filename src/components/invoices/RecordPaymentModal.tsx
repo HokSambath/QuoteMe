@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Invoice, Payment, PaymentMethod, Language, Business } from '../../types';
 import { db } from '../../services/db';
-import { translations } from '../../services/i18n';
+import { translations, pickLang } from '../../services/i18n';
 import { Modal } from '../common/Modal';
 import { getTodayDateString } from '../../utils/formatters';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
@@ -67,11 +67,23 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || amount <= 0) {
-      setErrorMsg('Please enter a valid payment amount greater than $0.00.');
+      setErrorMsg(
+        pickLang(
+          lang,
+          'Please enter a valid payment amount greater than $0.00.',
+          'សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវដែលធំជាង $0.00។'
+        )
+      );
       return;
     }
     if (paymentMethod === 'other' && !customPaymentMethod.trim()) {
-      setErrorMsg('Please specify the custom payment method name.');
+      setErrorMsg(
+        pickLang(
+          lang,
+          'Please specify the custom payment method name.',
+          'សូមបញ្ជាក់ឈ្មោះវិធីសាស្ត្រទូទាត់ផ្សេងទៀត។'
+        )
+      );
       return;
     }
 
@@ -124,8 +136,8 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditing ? 'Edit Payment Record' : t.recordPayment}
-      subtitle={`Invoice #${invoice.invoiceNumber}`}
+      title={isEditing ? pickLang(lang, 'Edit Payment Record', 'កែសម្រួលកំណត់ត្រាទូទាត់') : t.recordPayment}
+      subtitle={`${pickLang(lang, 'Invoice', 'វិក្កយបត្រ')} #${invoice.invoiceNumber}`}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {errorMsg && (
@@ -139,7 +151,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         {!isEditing && availableInvoices && availableInvoices.length > 1 && onSelectInvoice && (
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Select Invoice
+              {pickLang(lang, 'Select Invoice', 'ជ្រើសរើសវិក្កយបត្រ')}
             </label>
             <select
               value={invoice.id}
@@ -151,7 +163,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             >
               {availableInvoices.map((inv) => (
                 <option key={inv.id} value={inv.id}>
-                  {inv.invoiceNumber} — Balance Due: ${inv.outstandingBalance.toFixed(2)} (Total: ${inv.total.toFixed(2)})
+                  {inv.invoiceNumber} — {pickLang(lang, 'Balance Due:', 'នៅខ្វះ៖')} ${inv.outstandingBalance.toFixed(2)} ({pickLang(lang, 'Total:', 'សរុប៖')} ${inv.total.toFixed(2)})
                 </option>
               ))}
             </select>
@@ -161,19 +173,19 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         {/* Invoice Summary Card */}
         <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
           <div className="flex justify-between text-slate-600">
-            <span>Invoice Total:</span>
+            <span>{pickLang(lang, 'Invoice Total:', 'តម្លៃសរុបវិក្កយបត្រ៖')}</span>
             <span className="font-mono font-bold text-slate-900">
               ${invoice.total.toFixed(2)}
             </span>
           </div>
           <div className="flex justify-between text-emerald-700">
-            <span>Already Collected:</span>
+            <span>{pickLang(lang, 'Already Collected:', 'បានទទួលរួចហើយ៖')}</span>
             <span className="font-mono font-semibold">
               ${invoice.paidAmount.toFixed(2)}
             </span>
           </div>
           <div className="flex justify-between text-red-600 font-bold pt-1 border-t border-slate-200">
-            <span>Current Balance Due:</span>
+            <span>{pickLang(lang, 'Current Balance Due:', 'សមតុល្យនៅខ្វះបច្ចុប្បន្ន៖')}</span>
             <span className="font-mono text-sm">
               ${invoice.outstandingBalance.toFixed(2)}
             </span>
@@ -184,7 +196,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="block text-xs font-bold text-slate-700">
-              Payment Amount ($) *
+              {pickLang(lang, 'Payment Amount ($) *', 'ចំនួនទឹកប្រាក់ទូទាត់ ($) *')}
             </label>
             <div className="flex items-center gap-1.5 text-[10px]">
               <button
@@ -192,14 +204,14 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
                 onClick={handleHalfBalance}
                 className="px-2 py-0.5 bg-slate-100 hover:bg-slate-200 rounded font-medium text-slate-700 cursor-pointer"
               >
-                50% Deposit
+                {pickLang(lang, '50% Deposit', 'កក់ ៥០%')}
               </button>
               <button
                 type="button"
                 onClick={handleFullBalance}
                 className="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 rounded font-bold text-indigo-700 cursor-pointer"
               >
-                Full Balance
+                {pickLang(lang, 'Full Balance', 'ទូទាត់ទាំងអស់')}
               </button>
             </div>
           </div>
@@ -218,7 +230,7 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             />
           </div>
           <p className="text-[11px] text-slate-400 mt-1 font-mono">
-            Approx. {Math.round(amount * (business.khrExchangeRate || 4100)).toLocaleString()} KHR
+            {pickLang(lang, 'Approx.', 'ប្រហែល')} {Math.round(amount * (business.khrExchangeRate || 4100)).toLocaleString()} {pickLang(lang, 'KHR', 'រៀល')}
           </p>
         </div>
 
@@ -226,26 +238,26 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Payment Method *
+              {pickLang(lang, 'Payment Method *', 'វិធីសាស្ត្រទូទាត់ *')}
             </label>
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
               className="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-white"
             >
-              <option value="aba_bank">ABA Bank (KHQR / Payway)</option>
-              <option value="acleda_bank">ACLEDA Bank</option>
-              <option value="wing">Wing Bank</option>
-              <option value="truemoney">TrueMoney</option>
-              <option value="cash">Cash (សាច់ប្រាក់សុទ្ធ)</option>
-              <option value="bank_transfer">Bank Transfer</option>
-              <option value="other">Other (Custom Method)</option>
+              <option value="aba_bank">{pickLang(lang, 'ABA Bank (Transfer / Payway)', 'ធនាគារ ABA (ផ្ទេរប្រាក់ / Payway)')}</option>
+              <option value="acleda_bank">{pickLang(lang, 'ACLEDA Bank', 'ធនាគារ អេស៊ីលីដា (ACLEDA)')}</option>
+              <option value="wing">{pickLang(lang, 'Wing Bank', 'ធនាគារ វីង (Wing)')}</option>
+              <option value="truemoney">{pickLang(lang, 'TrueMoney', 'ទ្រូម៉ាន់នី (TrueMoney)')}</option>
+              <option value="cash">{pickLang(lang, 'Cash (សាច់ប្រាក់សុទ្ធ)', 'សាច់ប្រាក់សុទ្ធ')}</option>
+              <option value="bank_transfer">{pickLang(lang, 'Bank Transfer', 'ផ្ទេរប្រាក់តាមធនាគារ')}</option>
+              <option value="other">{pickLang(lang, 'Other (Custom Method)', 'ផ្សេងៗ (បញ្ចូលដោយខ្លួនឯង)')}</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Payment Date *
+              {pickLang(lang, 'Payment Date *', 'កាលបរិច្ឆេទបង់ *')}
             </label>
             <input
               type="date"
@@ -261,14 +273,14 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         {paymentMethod === 'other' && (
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              Custom Payment Method Name *
+              {pickLang(lang, 'Custom Payment Method Name *', 'ឈ្មោះវិធីសាស្ត្រទូទាត់ផ្សេងទៀត *')}
             </label>
             <input
               type="text"
               required
               value={customPaymentMethod}
               onChange={(e) => setCustomPaymentMethod(e.target.value)}
-              placeholder="e.g. Pi Pay, Chip Mong Pay, PayPal, Wise..."
+              placeholder={pickLang(lang, 'e.g. Pi Pay, Chip Mong Pay, PayPal, Wise...', 'ឧ. Pi Pay, Chip Mong Pay, PayPal, Wise...')}
               className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
             />
           </div>
@@ -277,13 +289,13 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         {/* Reference / Transaction ID */}
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Reference / Transaction # (Optional)
+            {pickLang(lang, 'Reference / Transaction # (Optional)', 'លេខយោង / លេខប្រតិបត្តិការ (បើមាន)')}
           </label>
           <input
             type="text"
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            placeholder="e.g. ABA-TX-882914 or Bank slip number"
+            placeholder={pickLang(lang, 'e.g. ABA-TX-882914 or Bank slip number', 'ឧ. ABA-TX-882914 ឬលេខបង្កាន់ដៃធនាគារ')}
             className="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl"
           />
         </div>
@@ -291,13 +303,13 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
         {/* Notes */}
         <div>
           <label className="block text-xs font-bold text-slate-700 mb-1">
-            Payment Notes (Optional)
+            {pickLang(lang, 'Payment Notes (Optional)', 'កំណត់សម្គាល់ការទូទាត់ (បើមាន)')}
           </label>
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Received 50% advance for shoot commencement"
+            placeholder={pickLang(lang, 'e.g. Received 50% advance for shoot commencement', 'ឧ. បានទទួលប្រាក់កក់ ៥០% មុនចាប់ផ្តើមថត')}
             className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"
           />
         </div>
@@ -319,8 +331,12 @@ export const RecordPaymentModal: React.FC<RecordPaymentModalProps> = ({
             <CheckCircle2 className="w-4 h-4" />
             <span>
               {isEditing
-                ? 'Save Payment Changes'
-                : `Record $${Number(amount || 0).toFixed(2)} Payment`}
+                ? pickLang(lang, 'Save Payment Changes', 'រក្សាទុកការផ្លាស់ប្តូរ')
+                : pickLang(
+                    lang,
+                    `Record $${Number(amount || 0).toFixed(2)} Payment`,
+                    `កត់ត្រាការទូទាត់ $${Number(amount || 0).toFixed(2)}`
+                  )}
             </span>
           </button>
         </div>

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Modal } from './Modal';
 import { AlertTriangle } from 'lucide-react';
+import { Language } from '../../types';
+import { pickLang } from '../../services/i18n';
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -11,6 +13,7 @@ interface ConfirmModalProps {
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: 'danger' | 'warning' | 'primary';
+  lang?: Language;
 }
 
 export const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -19,10 +22,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onConfirm,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   variant = 'danger',
+  lang = 'en',
 }) => {
+  const resolvedConfirm = confirmLabel || pickLang(lang, 'Confirm', 'បញ្ជាក់');
+  const resolvedCancel = cancelLabel || pickLang(lang, 'Cancel', 'បោះបង់');
   const buttonColors =
     variant === 'danger'
       ? 'bg-rose-600 hover:bg-rose-700 text-white'
@@ -54,7 +60,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
           >
-            {cancelLabel}
+            {resolvedCancel}
           </button>
           <button
             type="button"
@@ -64,7 +70,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             }}
             className={`px-4 py-2 text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer ${buttonColors}`}
           >
-            {confirmLabel}
+            {resolvedConfirm}
           </button>
         </div>
       </div>

@@ -86,7 +86,10 @@ export const TemplateProfessional: React.FC<TemplateProps> = ({
             <div className="font-semibold text-slate-800">{client.company}</div>
           )}
           {client.contactPerson && (
-            <div className="text-slate-600 text-[11px]">Attention: {client.contactPerson}</div>
+            <div className="text-slate-600 text-[11px]">
+              {isKhmer ? 'អ្នកទទួលបន្ទុក: ' : 'Attention: '}
+              {client.contactPerson}
+            </div>
           )}
           <div className="text-slate-600 text-[11px] mt-0.5">
             {client.email} {client.phone ? `• ${client.phone}` : ''}
@@ -254,20 +257,26 @@ export const TemplateProfessional: React.FC<TemplateProps> = ({
             <div className="space-y-0.5">
               {business.paymentDetails.bankName && (
                 <div>
-                  <span className="font-semibold text-slate-900">Bank: </span>
+                  <span className="font-semibold text-slate-900">
+                    {isKhmer ? 'ធនាគារ: ' : 'Bank: '}
+                  </span>
                   {business.paymentDetails.bankName}
                 </div>
               )}
               {business.paymentDetails.accountName && (
                 <div>
-                  <span className="font-semibold text-slate-900">Account Name: </span>
+                  <span className="font-semibold text-slate-900">
+                    {isKhmer ? 'ឈ្មោះគណនី: ' : 'Account Name: '}
+                  </span>
                   {business.paymentDetails.accountName}
                 </div>
               )}
             </div>
             {business.paymentDetails.accountNumber && (
               <div>
-                <span className="font-semibold text-slate-900">Account Number: </span>
+                <span className="font-semibold text-slate-900">
+                  {isKhmer ? 'លេខគណនី: ' : 'Account Number: '}
+                </span>
                 <span className="font-mono font-bold text-red-700">
                   {business.paymentDetails.accountNumber}
                 </span>
@@ -311,7 +320,9 @@ export const TemplateProfessional: React.FC<TemplateProps> = ({
           </div>
           <div className="text-slate-500 text-[10px]">
             {quotation?.acceptedAt
-              ? `Accepted on ${formatDate(quotation.acceptedAt)}`
+              ? isKhmer
+                ? `បានយល់ព្រមនៅថ្ងៃ ${formatDate(quotation.acceptedAt)}`
+                : `Accepted on ${formatDate(quotation.acceptedAt)}`
               : isKhmer
               ? 'ការយល់ព្រមទទួលយករបស់អតិថិជន'
               : 'Client Acceptance & Date'}
