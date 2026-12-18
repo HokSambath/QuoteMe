@@ -3,8 +3,11 @@ export type Currency = 'USD' | 'KHR';
 export type DisplayCurrencyMode = 'USD' | 'KHR' | 'DUAL';
 export type CurrencyDisplayMode = DisplayCurrencyMode;
 
+export type LandingCategory = 'all' | 'features' | 'preview' | 'banks' | 'pricing';
+
 export type ViewMode =
   | 'landing'
+  | 'categories'
   | 'login'
   | 'register'
   | 'onboarding'

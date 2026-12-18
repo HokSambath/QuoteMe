@@ -4,6 +4,7 @@ import { Language } from '../../types';
 
 interface LoginPageProps {
   lang: Language;
+  notice?: string;
   onLoginSuccess: (userEmail: string) => void;
   onNavigateRegister: () => void;
   onNavigateLanding: () => void;
@@ -12,6 +13,7 @@ interface LoginPageProps {
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   lang,
+  notice,
   onLoginSuccess,
   onNavigateRegister,
   onNavigateLanding,
@@ -88,9 +90,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </div>
           )}
 
-          {infoMsg && (
+          {(infoMsg || notice) && (
             <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-xl text-xs text-indigo-700 font-medium">
-              {infoMsg}
+              {infoMsg || notice}
             </div>
           )}
 

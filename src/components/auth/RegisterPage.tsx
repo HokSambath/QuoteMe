@@ -11,6 +11,7 @@ interface RegisterPageProps {
     phone: string;
     currency: Currency;
   }) => void;
+  onSkipToOnboarding?: () => void;
   onNavigateLogin: () => void;
   onNavigateLanding: () => void;
   onSelectLanguage: (l: Language) => void;
@@ -19,6 +20,7 @@ interface RegisterPageProps {
 export const RegisterPage: React.FC<RegisterPageProps> = ({
   lang,
   onRegisterSuccess,
+  onSkipToOnboarding,
   onNavigateLogin,
   onNavigateLanding,
   onSelectLanguage,
@@ -220,14 +222,28 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             </button>
           </form>
 
-          <div className="text-center pt-2 text-xs text-slate-500 border-t border-slate-100">
-            Already have an account?{' '}
-            <button
-              onClick={onNavigateLogin}
-              className="font-bold text-indigo-600 hover:text-indigo-800"
-            >
-              Sign in here →
-            </button>
+          <div className="text-center pt-2 text-xs text-slate-500 border-t border-slate-100 space-y-2">
+            <div>
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={onNavigateLogin}
+                className="font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
+              >
+                Sign in here →
+              </button>
+            </div>
+            {onSkipToOnboarding && (
+              <div>
+                <button
+                  type="button"
+                  onClick={onSkipToOnboarding}
+                  className="text-xs font-bold text-slate-600 hover:text-indigo-600 underline underline-offset-2 cursor-pointer"
+                >
+                  Continue directly to Setup &amp; Dashboard →
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

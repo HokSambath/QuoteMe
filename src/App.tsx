@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ViewMode,
+  LandingCategory,
   Language,
   CurrencyDisplayMode,
   Quotation,
@@ -18,8 +19,9 @@ import { Sidebar } from './components/common/Sidebar';
 import { MobileNav } from './components/common/MobileNav';
 import { ToastContainer, ToastMessage } from './components/common/Toast';
 
-// 20 Core Application Views
+// Application Views
 import { LandingPage } from './components/auth/LandingPage';
+import { CategoriesPage } from './components/auth/CategoriesPage';
 import { LoginPage } from './components/auth/LoginPage';
 import { RegisterPage } from './components/auth/RegisterPage';
 import { OnboardingView } from './components/onboarding/OnboardingView';
@@ -46,9 +48,47 @@ import { RecordPaymentModal } from './components/invoices/RecordPaymentModal';
 
 const SESSION_KEY = 'quoteme_session_active';
 
+const WORKSPACE_VIEWS: ReadonlySet<ViewMode> = new Set([
+  'dashboard',
+  'quotes',
+  'create-quote',
+  'edit-quote',
+  'preview-quote',
+  'invoices',
+  'create-invoice',
+  'edit-invoice',
+  'preview-invoice',
+  'clients',
+  'client-details',
+  'services',
+  'payments',
+  'templates',
+  'settings',
+  'business-profile',
+]);
+
+const VALID_CATEGORIES: ReadonlySet<LandingCategory> = new Set([
+  'all',
+  'features',
+  'preview',
+  'banks',
+  'pricing',
+]);
+
+const readStoredSession = (): boolean => {
+  try {
+    return localStorage.getItem(SESSION_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
 export default function App() {
   // Navigation State: always open on the main Landing Page
   const [currentView, setCurrentView] = useState<ViewMode>('landing');
+  const [selectedCategory, setSelectedCategory] = useState<LandingCategory>('all');
+  const [hasWorkspaceAccess, setHasWorkspaceAccess] = useState<boolean>(() => readStoredSession());
+  const [authNotice, setAuthNotice] = useState<string>('');
   const [lang, setLang] = useState<Language>('en');
   const [currencyMode, setCurrencyMode] = useState<CurrencyDisplayMode>('DUAL');
 
@@ -59,7 +99,7 @@ export default function App() {
   const [clients, setClients] = useState<Client[]>(db.getClients());
   const [services, setServices] = useState<Service[]>(db.getServices());
   const [payments, setPayments] = useState<Payment[]>(db.getPayments());
-  const [stats, setStats] = useState(db.getStats());
+  const [stats, setStats] = useState<any>(db.getStats());
 
   // Active item selections for edit/preview/details
   const [selectedQuote, setSelectedQuote] = useState<Quotation | null>(null);
@@ -85,6 +125,8 @@ export default function App() {
     } catch {
       // Ignore storage errors
     }
+    setHasWorkspaceAccess(true);
+    setAuthNotice('');
   }, []);
 
   // Toast notifications
@@ -161,7 +203,7 @@ export default function App() {
         }
       }
 
-      // Check hash fallback (#q/:token or #inv/:token)
+      // Check hash fallback (#q/:token, #inv/:token, #categories/:cat, or view)
       if (hash.startsWith('q/')) {
         const shareId = hash.replace('q/', '');
         setPublicQuoteShareId(shareId);
@@ -170,8 +212,21 @@ export default function App() {
         const invId = hash.replace('inv/', '');
         setPublicInvoiceId(invId);
         setPublicQuoteShareId(null);
+      } else if (hash === 'categories' || hash.startsWith('categories/')) {
+        const rawCat = hash.replace('categories/', '').replace('categories', '') as LandingCategory;
+        setSelectedCategory(VALID_CATEGORIES.has(rawCat) ? rawCat : 'all');
+        setCurrentView('categories');
+        setPublicQuoteShareId(null);
+        setPublicInvoiceId(null);
       } else if (hash) {
-        setCurrentView(hash as ViewMode);
+        const requestedView = hash as ViewMode;
+        if (WORKSPACE_VIEWS.has(requestedView) && !readStoredSession()) {
+          setAuthNotice('Please sign in, sign up, or click Get Started to access your dashboard.');
+          setCurrentView('login');
+          window.history.replaceState({}, '', '/#login');
+        } else {
+          setCurrentView(requestedView);
+        }
         setPublicQuoteShareId(null);
         setPublicInvoiceId(null);
       }
@@ -186,19 +241,78 @@ export default function App() {
     };
   }, []);
 
-  // View navigation helper
-  const navigate = (view: ViewMode) => {
-    setCurrentView(view);
+  // View navigation helper with strict workspace access gate
+  const navigate = useCallback(
+    (view: ViewMode) => {
+      if (WORKSPACE_VIEWS.has(view) && !hasWorkspaceAccess && !readStoredSession()) {
+        const msg = 'Please sign in, sign up, or click Get Started to access your dashboard.';
+        setAuthNotice(msg);
+        showToast(msg, 'info');
+        setCurrentView('login');
+        setPublicQuoteShareId(null);
+        setPublicInvoiceId(null);
+        window.history.replaceState({}, '', '/#login');
+        return;
+      }
+
+      setCurrentView(view);
+      setPublicQuoteShareId(null);
+      setPublicInvoiceId(null);
+      if (view === 'landing') {
+        window.history.replaceState({}, '', '/');
+      } else if (window.location.pathname !== '/') {
+        window.history.replaceState({}, '', `/#${view}`);
+      } else {
+        window.location.hash = view;
+      }
+    },
+    [hasWorkspaceAccess, showToast]
+  );
+
+  const openCategories = useCallback((category: LandingCategory = 'all') => {
+    setSelectedCategory(category);
+    setCurrentView('categories');
     setPublicQuoteShareId(null);
     setPublicInvoiceId(null);
-    if (view === 'landing') {
-      window.history.replaceState({}, '', '/');
-    } else if (window.location.pathname !== '/') {
-      window.history.replaceState({}, '', `/#${view}`);
+    const targetHash = category === 'all' ? 'categories' : `categories/${category}`;
+    if (window.location.pathname !== '/') {
+      window.history.replaceState({}, '', `/#${targetHash}`);
     } else {
-      window.location.hash = view;
+      window.location.hash = targetHash;
     }
-  };
+  }, []);
+
+  const handleOpenWorkspace = useCallback(() => {
+    if (hasWorkspaceAccess || readStoredSession()) {
+      activateSession();
+      navigate('dashboard');
+    } else {
+      const msg = 'Please sign in, sign up, or click Get Started to access your dashboard.';
+      setAuthNotice(msg);
+      showToast(msg, 'info');
+      setCurrentView('login');
+      setPublicQuoteShareId(null);
+      setPublicInvoiceId(null);
+      window.history.replaceState({}, '', '/#login');
+    }
+  }, [activateSession, hasWorkspaceAccess, navigate, showToast]);
+
+  const handleGetStarted = useCallback(() => {
+    activateSession();
+    navigate('register');
+  }, [activateSession, navigate]);
+
+  const revokeSession = useCallback(() => {
+    try {
+      localStorage.removeItem(SESSION_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setHasWorkspaceAccess(false);
+    setAuthNotice('');
+    navigate('landing');
+    showToast('Signed out of workspace.', 'info');
+  }, [navigate, showToast]);
 
   // 1-Click Convert Quote to Invoice
   const handleConvertToInvoice = (quoteId: string) => {
@@ -293,11 +407,11 @@ export default function App() {
               type="button"
               onClick={() => {
                 setPublicQuoteShareId(null);
-                navigate('dashboard');
+                navigate(hasWorkspaceAccess ? 'dashboard' : 'landing');
               }}
               className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold cursor-pointer"
             >
-              Go to Dashboard
+              {hasWorkspaceAccess ? 'Go to Dashboard' : 'Back to Home'}
             </button>
           </div>
         </div>
@@ -347,11 +461,11 @@ export default function App() {
               type="button"
               onClick={() => {
                 setPublicInvoiceId(null);
-                navigate('dashboard');
+                navigate(hasWorkspaceAccess ? 'dashboard' : 'landing');
               }}
               className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold cursor-pointer"
             >
-              Go to Dashboard
+              {hasWorkspaceAccess ? 'Go to Dashboard' : 'Back to Home'}
             </button>
           </div>
         </div>
@@ -381,17 +495,46 @@ export default function App() {
   // ==========================================
   if (currentView === 'landing') {
     return (
-      <LandingPage
-        business={business}
-        lang={lang}
-        onGetStarted={() => navigate('register')}
-        onLogin={() => navigate('login')}
-        onStartWorkspace={() => {
-          activateSession();
-          navigate('dashboard');
-        }}
-        onSelectLanguage={setLang}
-      />
+      <>
+        <LandingPage
+          business={business}
+          lang={lang}
+          hasWorkspaceAccess={hasWorkspaceAccess}
+          onGetStarted={handleGetStarted}
+          onLogin={() => {
+            setAuthNotice('');
+            navigate('login');
+          }}
+          onStartWorkspace={handleOpenWorkspace}
+          onOpenCategories={openCategories}
+          onSelectLanguage={setLang}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
+  // ==========================================
+  // VIEW 1B: ALL CATEGORIES PAGE
+  // ==========================================
+  if (currentView === 'categories') {
+    return (
+      <>
+        <CategoriesPage
+          initialCategory={selectedCategory}
+          lang={lang}
+          hasWorkspaceAccess={hasWorkspaceAccess}
+          onSelectLanguage={setLang}
+          onBackToLanding={() => navigate('landing')}
+          onOpenWorkspace={handleOpenWorkspace}
+          onGetStarted={handleGetStarted}
+          onLogin={() => {
+            setAuthNotice('');
+            navigate('login');
+          }}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
     );
   }
 
@@ -400,20 +543,28 @@ export default function App() {
   // ==========================================
   if (currentView === 'login') {
     return (
-      <LoginPage
-        lang={lang}
-        onLoginSuccess={(email) => {
-          activateSession();
-          if (email && !business.email) {
-            db.updateBusinessProfile({ email });
-            refreshData();
-          }
-          navigate('dashboard');
-        }}
-        onNavigateRegister={() => navigate('register')}
-        onNavigateLanding={() => navigate('landing')}
-        onSelectLanguage={setLang}
-      />
+      <>
+        <LoginPage
+          lang={lang}
+          notice={authNotice}
+          onLoginSuccess={(email) => {
+            activateSession();
+            if (email && !business.email) {
+              db.updateBusinessProfile({ email });
+              refreshData();
+            }
+            setCurrentView('dashboard');
+            window.location.hash = 'dashboard';
+          }}
+          onNavigateRegister={handleGetStarted}
+          onNavigateLanding={() => {
+            setAuthNotice('');
+            navigate('landing');
+          }}
+          onSelectLanguage={setLang}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
     );
   }
 
@@ -422,24 +573,34 @@ export default function App() {
   // ==========================================
   if (currentView === 'register') {
     return (
-      <RegisterPage
-        lang={lang}
-        onRegisterSuccess={(accountData) => {
-          activateSession();
-          db.updateBusinessProfile({
-            ownerName: accountData.name,
-            name: accountData.businessName,
-            email: accountData.email,
-            phone: accountData.phone,
-            defaultCurrency: accountData.currency,
-          });
-          refreshData();
-          navigate('onboarding');
-        }}
-        onNavigateLogin={() => navigate('login')}
-        onNavigateLanding={() => navigate('landing')}
-        onSelectLanguage={setLang}
-      />
+      <>
+        <RegisterPage
+          lang={lang}
+          onRegisterSuccess={(accountData) => {
+            activateSession();
+            db.updateBusinessProfile({
+              ownerName: accountData.name,
+              name: accountData.businessName,
+              email: accountData.email,
+              phone: accountData.phone,
+              defaultCurrency: accountData.currency,
+            });
+            refreshData();
+            navigate('onboarding');
+          }}
+          onSkipToOnboarding={() => {
+            activateSession();
+            navigate('onboarding');
+          }}
+          onNavigateLogin={() => {
+            setAuthNotice('');
+            navigate('login');
+          }}
+          onNavigateLanding={() => navigate('landing')}
+          onSelectLanguage={setLang}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
     );
   }
 
@@ -448,31 +609,62 @@ export default function App() {
   // ==========================================
   if (currentView === 'onboarding') {
     return (
-      <OnboardingView
-        initialBusiness={business}
-        lang={lang}
-        onComplete={(updatedBusiness, selectedServices) => {
-          activateSession();
-          db.updateBusinessProfile(updatedBusiness);
-          selectedServices.forEach((srv) => {
-            if (srv.name && srv.defaultPrice) {
-              db.createService({
-                name: srv.name,
-                description: 'Standard service deliverable',
-                defaultPrice: srv.defaultPrice,
-                currency: srv.currency || 'USD',
-                category: srv.category || 'General',
-              });
+      <>
+        <OnboardingView
+          initialBusiness={business}
+          lang={lang}
+          onComplete={(updatedBusiness, selectedServices) => {
+            activateSession();
+            db.updateBusinessProfile(updatedBusiness);
+            selectedServices.forEach((srv) => {
+              if (srv.name && srv.defaultPrice) {
+                db.createService({
+                  name: srv.name,
+                  description: 'Standard service deliverable',
+                  defaultPrice: srv.defaultPrice,
+                  currency: srv.currency || 'USD',
+                  category: srv.category || 'General',
+                });
+              }
+            });
+            refreshData();
+            navigate('dashboard');
+          }}
+          onSkipToDashboard={() => {
+            activateSession();
+            navigate('dashboard');
+          }}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
+    );
+  }
+
+  // Render-level Workspace Access Gate (blocks direct access without Sign Up, Sign In, or Get Started)
+  if (!hasWorkspaceAccess) {
+    return (
+      <>
+        <LoginPage
+          lang={lang}
+          notice={authNotice || 'Please sign in, sign up, or click Get Started to access your dashboard.'}
+          onLoginSuccess={(email) => {
+            activateSession();
+            if (email && !business.email) {
+              db.updateBusinessProfile({ email });
+              refreshData();
             }
-          });
-          refreshData();
-          navigate('dashboard');
-        }}
-        onSkipToDashboard={() => {
-          activateSession();
-          navigate('dashboard');
-        }}
-      />
+            setCurrentView('dashboard');
+            window.location.hash = 'dashboard';
+          }}
+          onNavigateRegister={handleGetStarted}
+          onNavigateLanding={() => {
+            setAuthNotice('');
+            navigate('landing');
+          }}
+          onSelectLanguage={setLang}
+        />
+        <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+      </>
     );
   }
 
@@ -513,6 +705,7 @@ export default function App() {
           clientsCount={clients.length}
           servicesCount={services.length}
           paymentsCount={payments.length}
+          onSignOut={revokeSession}
         />
 
         {/* Dynamic Main Workspace Content */}
@@ -1052,6 +1245,8 @@ export default function App() {
                 } catch {
                   // Ignore storage errors
                 }
+                setHasWorkspaceAccess(false);
+                setAuthNotice('');
                 refreshData();
                 navigate('landing');
                 showToast('All workspace data cleared.', 'info');

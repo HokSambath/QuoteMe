@@ -15,22 +15,26 @@ import {
   TrendingUp,
   Star,
 } from 'lucide-react';
-import { Business, Language } from '../../types';
+import { Business, LandingCategory, Language } from '../../types';
 
 interface LandingPageProps {
   business: Business;
   lang: Language;
+  hasWorkspaceAccess?: boolean;
   onGetStarted: () => void;
   onLogin: () => void;
   onStartWorkspace: () => void;
+  onOpenCategories: (category?: LandingCategory) => void;
   onSelectLanguage: (l: Language) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   lang,
+  hasWorkspaceAccess = false,
   onGetStarted,
   onLogin,
   onStartWorkspace,
+  onOpenCategories,
   onSelectLanguage,
 }) => {
   return (
@@ -51,10 +55,46 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
-            <a href="#features" className="hover:text-indigo-600 transition-colors">Features</a>
-            <a href="#preview" className="hover:text-indigo-600 transition-colors">Interactive Preview</a>
-            <a href="#banks" className="hover:text-indigo-600 transition-colors">Supported Banks</a>
-            <a href="#pricing" className="hover:text-indigo-600 transition-colors">Pricing</a>
+            <a
+              href="#features"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenCategories('features');
+              }}
+              className="hover:text-indigo-600 transition-colors cursor-pointer"
+            >
+              Features
+            </a>
+            <a
+              href="#preview"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenCategories('preview');
+              }}
+              className="hover:text-indigo-600 transition-colors cursor-pointer"
+            >
+              Interactive Preview
+            </a>
+            <a
+              href="#banks"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenCategories('banks');
+              }}
+              className="hover:text-indigo-600 transition-colors cursor-pointer"
+            >
+              Supported Banks
+            </a>
+            <a
+              href="#pricing"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenCategories('pricing');
+              }}
+              className="hover:text-indigo-600 transition-colors cursor-pointer"
+            >
+              Pricing
+            </a>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -132,7 +172,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   className="w-full sm:w-auto px-5 py-3.5 text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current text-indigo-600" />
-                  <span>Open Workspace</span>
+                  <span>{hasWorkspaceAccess ? 'Open Workspace' : 'Open Workspace (Sign In)'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenCategories('all')}
+                  className="w-full sm:w-auto px-4 py-3.5 text-sm font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>All Categories</span>
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
 
@@ -283,11 +332,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             {/* Feature 2 */}
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs hover:border-indigo-300 transition-colors space-y-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <QrCode className="w-5 h-5" />
+                <FileText className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-bold text-slate-900">Instant KHQR Scan-to-Pay</h3>
+              <h3 className="text-base font-bold text-slate-900">1-Page A4 PDF &amp; Image Export</h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Automatic generation of Bakong-compliant KHQR codes containing your exact payable amount in USD or KHR. Zero friction for client finance teams.
+                Export crisp single-page A4 PDFs or PNG images and share directly to Telegram or Messenger with one click.
               </p>
             </div>
 
@@ -418,6 +467,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <span>• Built for local freelancers, studios & creators</span>
           </div>
           <div className="flex items-center gap-4">
+            <button onClick={() => onOpenCategories('all')} className="hover:text-white transition-colors cursor-pointer">
+              All Categories
+            </button>
             <button onClick={onStartWorkspace} className="hover:text-white transition-colors cursor-pointer">
               Open Workspace
             </button>
