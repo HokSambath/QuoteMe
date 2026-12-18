@@ -56,17 +56,21 @@ export const TemplateMinimal: React.FC<TemplateProps> = ({
 
         {/* Business Info */}
         <div className="sm:text-right space-y-0.5 text-[11px]">
-          <div className="font-bold text-slate-900 text-sm">{business.name}</div>
-          <div className="text-slate-600">{business.ownerName}</div>
-          <div className="text-slate-500">
-            {business.email} • <span className="font-mono">{business.phone}</span>
-          </div>
+          <div className="font-bold text-slate-900 text-sm">{business.name || 'My Business'}</div>
+          {business.ownerName && <div className="text-slate-600">{business.ownerName}</div>}
+          {(business.email || business.phone) && (
+            <div className="text-slate-500">
+              {[business.email, business.phone].filter(Boolean).join(' • ')}
+            </div>
+          )}
           {business.website && (
             <div className="text-indigo-600 font-medium">{business.website}</div>
           )}
-          <div className="text-slate-400">
-            {business.address}, {business.province}
-          </div>
+          {(business.address || business.province) && (
+            <div className="text-slate-400">
+              {[business.address, business.province].filter(Boolean).join(', ')}
+            </div>
+          )}
         </div>
       </div>
 

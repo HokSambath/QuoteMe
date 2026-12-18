@@ -126,52 +126,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
       </div>
 
-      {/* Developer Information Card (Scraped from hoksambath.com) */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-2xl border border-slate-800 shadow-md">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-700 flex items-center justify-center text-white font-black text-lg shadow-md border border-white/20">
-              HS
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-base font-black tracking-tight text-white">
-                  Hok Sambath
-                </span>
-                <span className="font-kantumruy text-xs text-indigo-300">
-                  (ហុក សម្បត្តិ)
-                </span>
-                <span className="px-2 py-0.5 text-[10px] font-bold bg-indigo-500/30 text-indigo-200 rounded-md border border-indigo-400/30">
-                  Developer & Creator
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 mt-0.5">
-                Digital Marketer, Video Director & Tech Reviewer • Based in Phnom Penh
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <a
-              href="https://hoksambath.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
-            >
-              <span>hoksambath.com</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-            <a
-              href="https://t.me/hoksambath"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
-            >
-              <span>Telegram</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Section 1: Creator & Brand Profile */}
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
@@ -192,7 +146,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 required
                 value={formData.name}
                 onChange={(e) => handleChange('name', e.target.value)}
-                placeholder="e.g. B-win Tech"
+                placeholder="e.g. Your Studio Name"
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -205,7 +159,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={formData.khmerName || ''}
                 onChange={(e) => handleChange('khmerName', e.target.value)}
-                placeholder="e.g. ហុក សម្បត្តិ - B-win Tech"
+                placeholder="ឈ្មោះអាជីវកម្មជាភាសាខ្មែរ"
                 className="w-full px-3 py-2 text-xs font-kantumruy border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -218,7 +172,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={formData.tagline || ''}
                 onChange={(e) => handleChange('tagline', e.target.value)}
-                placeholder="e.g. Turning Ideas into Visual Stories"
+                placeholder="e.g. Creative Studio & Digital Production"
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -232,7 +186,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 required
                 value={formData.ownerName}
                 onChange={(e) => handleChange('ownerName', e.target.value)}
-                placeholder="e.g. Hok Sambath"
+                placeholder="e.g. Your Full Name"
                 className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -288,7 +242,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   type="text"
                   value={formData.socialLinks?.telegram || ''}
                   onChange={(e) => handleSocialChange('telegram', e.target.value)}
-                  placeholder="@sophy_visuals"
+                  placeholder="@username"
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                 />
               </div>
@@ -298,7 +252,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   type="text"
                   value={formData.socialLinks?.tiktok || ''}
                   onChange={(e) => handleSocialChange('tiktok', e.target.value)}
-                  placeholder="@sophyvisuals"
+                  placeholder="@handle"
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                 />
               </div>
@@ -308,7 +262,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   type="text"
                   value={formData.socialLinks?.instagram || ''}
                   onChange={(e) => handleSocialChange('instagram', e.target.value)}
-                  placeholder="@sophy.visuals"
+                  placeholder="@handle"
                   className="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg"
                 />
               </div>
@@ -362,7 +316,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     required
                     value={formData.bankAccount?.accountName || ''}
                     onChange={(e) => handleBankChange('accountName', e.target.value)}
-                    placeholder="e.g. SOPHY CHAN"
+                    placeholder="e.g. ACCOUNT HOLDER NAME"
                     className="w-full px-3 py-2 text-xs font-bold uppercase border border-slate-300 rounded-xl"
                   />
                 </div>
@@ -406,7 +360,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   type="text"
                   value={formData.bankAccount?.qrString || ''}
                   onChange={(e) => handleBankChange('qrString', e.target.value)}
-                  placeholder="e.g. sophy_chan@ababank or 000201010211..."
+                  placeholder="e.g. username@ababank or 000201010211..."
                   className="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
@@ -585,7 +539,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               className="px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Reset Demo Data</span>
+              <span>Clear All Data</span>
             </button>
           </div>
 
@@ -605,10 +559,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         onConfirm={() => {
           onResetData();
         }}
-        title="Reset Demo Data"
-        message="Reset all quotations, invoices, payments, clients, and business settings back to the clean sample dataset?"
-        confirmLabel="Reset Data"
-        variant="warning"
+        title="Clear All Workspace Data"
+        message="Permanently clear all quotations, invoices, payments, clients, services, and business settings to start with a completely blank workspace?"
+        confirmLabel="Clear All Data"
+        variant="danger"
       />
     </div>
   );

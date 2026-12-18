@@ -172,7 +172,8 @@ import {
  * );
  */
 
-const STORAGE_KEY_PREFIX = 'quoteme_data_hoksambath_v2';
+const STORAGE_KEY_PREFIX = 'quoteme_workspace_v3';
+const LEGACY_DEMO_KEY = 'quoteme_data_hoksambath_v2';
 
 export interface DatabaseState {
   user: User;
@@ -184,347 +185,53 @@ export interface DatabaseState {
   payments: Payment[];
 }
 
-const DEFAULT_SEED_DATA: DatabaseState = {
-  user: {
-    id: 'usr_hoksambath_01',
-    email: 'sambathhok.true@gmail.com',
-    name: 'Hok Sambath',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
-    createdAt: '2026-01-10T08:00:00Z',
-  },
-  business: {
-    id: 'biz_hoksambath_01',
-    userId: 'usr_hoksambath_01',
-    name: 'B-win Tech',
-    khmerName: 'ហុក សម្បត្តិ - B-win Tech',
-    ownerName: 'Hok Sambath',
-    email: 'sambathhok.true@gmail.com',
-    phone: '+855 70 555 882',
-    address: 'Phnom Penh, Cambodia',
-    province: 'Phnom Penh',
-    website: 'https://hoksambath.com',
-    tagline: 'Turning Ideas into Visual Stories | Video Director & Tech Review',
-    socialLinks: {
-      facebook: 'https://www.facebook.com/BwinTech',
-      tiktok: 'https://www.tiktok.com/@bwin_tech',
-      youtube: 'https://www.youtube.com/@BwinTech',
-      telegram: 'https://t.me/hoksambath',
+const createEmptyState = (): DatabaseState => {
+  const now = new Date().toISOString();
+  return {
+    user: {
+      id: 'usr_local_01',
+      email: '',
+      name: '',
+      createdAt: now,
     },
-    defaultCurrency: 'USD',
-    currencyDisplayMode: 'DUAL',
-    khrExchangeRate: 4100,
-    defaultLanguage: 'en',
-    paymentDetails: {
-      bankName: 'ABA Bank',
-      accountName: 'HOK SAMBATH',
-      accountNumber: '070 555 882',
-      bakongAccountId: 'hoksambath@ababank',
-      additionalInstructions: 'Please include your Invoice # or Quote # in your ABA Mobile or Bakong transfer remark.',
-    },
-    quotationPrefix: 'QUO-2026-',
-    invoicePrefix: 'INV-2026-',
-    defaultTemplate: 'creator',
-    defaultPaymentTerms: '50% advance deposit via ABA KHQR before commencement, 50% upon final delivery of master video assets.',
-    taxPercentage: 0,
-    createdAt: '2026-01-10T08:00:00Z',
-    updatedAt: '2026-09-17T09:00:00Z',
-  },
-  clients: [
-    {
-      id: 'cli_panasonic_01',
-      businessId: 'biz_hoksambath_01',
-      name: 'Panasonic Cambodia',
-      company: 'Panasonic Appliances Cambodia',
-      contactPerson: 'Marketing & Brand Communications',
-      email: 'marketing@kh.panasonic.com',
-      phone: '+855 23 215 508',
-      address: 'Russian Blvd, Sangkat Phsar Depo II',
-      cityProvince: 'Phnom Penh',
-      notes: 'Brand video production, influencer campaign & Khmer festive cooking video campaign.',
-      createdAt: '2026-02-01T10:00:00Z',
-    },
-    {
-      id: 'cli_aupp_02',
-      businessId: 'biz_hoksambath_01',
-      name: 'American University of Phnom Penh (AUPP)',
-      company: 'AUPP High School & University',
-      contactPerson: 'Media & Admissions Director',
-      email: 'media@aupp.edu.kh',
-      phone: '+855 23 990 023',
-      address: '278H Street 201R, Kroalkor Village, Sangkat Kilometer 6',
-      cityProvince: 'Phnom Penh',
-      notes: 'End-to-end video interview production & campus highlight storytelling.',
-      createdAt: '2026-03-05T14:30:00Z',
-    },
-    {
-      id: 'cli_yeos_03',
-      businessId: 'biz_hoksambath_01',
-      name: "Yeo's Cambodia",
-      company: 'YHS (Cambodia) Food & Beverage Pte Ltd',
-      contactPerson: 'Brand Campaign Manager',
-      email: 'cambodia.enquiry@yeos.com',
-      phone: '+855 23 881 234',
-      address: 'Preah Monivong Blvd, Sangkat Boeung Keng Kang I',
-      cityProvince: 'Phnom Penh',
-      notes: 'Khmer New Year TVC creative concept and nationwide festive media campaign.',
-      createdAt: '2026-04-12T09:15:00Z',
-    },
-    {
-      id: 'cli_ideathon_04',
-      businessId: 'biz_hoksambath_01',
-      name: 'Ideathon Cambodia by Mars Flag',
-      company: 'Mars Flag Event Consortium',
-      contactPerson: 'Organizing Committee Lead',
-      email: 'ideathon@marsflag.com.kh',
-      phone: '+855 77 889 900',
-      address: 'Phnom Penh Tech & Innovation Center',
-      cityProvince: 'Phnom Penh',
-      notes: 'Season 1 to Season 3 event organization, creative visuals, stage management & POSM.',
-      createdAt: '2026-05-18T11:00:00Z',
-    },
-    {
-      id: 'cli_infinix_05',
-      businessId: 'biz_hoksambath_01',
-      name: 'Infinix Mobile Cambodia',
-      company: 'Transsion Holdings Cambodia',
-      contactPerson: 'Product PR & Marketing Specialist',
-      email: 'marketing.kh@infinixmobility.com',
-      phone: '+855 12 334 455',
-      address: 'Monivong Commercial Zone, Khan Daun Penh',
-      cityProvince: 'Phnom Penh',
-      notes: 'Tech video reviews, unboxing, benchmark testing on @BwinTech channel.',
-      createdAt: '2026-06-20T08:30:00Z',
-    },
-  ],
-  services: [
-    {
-      id: 'srv_tech_01',
-      businessId: 'biz_hoksambath_01',
-      name: 'Field-Tested Tech Review & Unboxing Video',
-      description: 'Moving beyond spec sheets: hands-on field testing, camera shootouts, benchmark analysis, dedicated brand spotlight on YouTube & TikTok.',
-      defaultPrice: 350,
-      currency: 'USD',
-      category: 'Tech Review',
-      createdAt: '2026-01-15T08:00:00Z',
-    },
-    {
-      id: 'srv_brand_02',
-      businessId: 'biz_hoksambath_01',
-      name: 'Full-Cycle Brand Video Production (4K Cinema)',
-      description: 'Concept development, mood board, location scouting, cinema camera shooting, dynamic editing, sound design, and color grading.',
-      defaultPrice: 650,
-      currency: 'USD',
-      category: 'Video Production',
-      createdAt: '2026-01-15T08:00:00Z',
-    },
-    {
-      id: 'srv_influencer_03',
-      businessId: 'biz_hoksambath_01',
-      name: 'Influencer Marketing Campaign & Direction',
-      description: 'Influencer outreach, concept development, storyboard creation, filming coordination, and final campaign editing.',
-      defaultPrice: 450,
-      currency: 'USD',
-      category: 'Marketing',
-      createdAt: '2026-01-15T08:00:00Z',
-    },
-    {
-      id: 'srv_tvc_04',
-      businessId: 'biz_hoksambath_01',
-      name: 'Commercial TVC & Festive Campaign Production',
-      description: 'Creative concept, production team coordination, and broadcast-ready delivery for TV and social media campaigns (e.g. Khmer New Year).',
-      defaultPrice: 850,
-      currency: 'USD',
-      category: 'TVC Commercial',
-      createdAt: '2026-01-15T08:00:00Z',
-    },
-    {
-      id: 'srv_event_05',
-      businessId: 'biz_hoksambath_01',
-      name: 'Event Media Coverage & POSM Creative Design',
-      description: 'On-site video & photo coverage, stage management, creative poster & POSM design, document processing, and highlight recap reel.',
-      defaultPrice: 320,
-      currency: 'USD',
-      category: 'Event Media',
-      createdAt: '2026-01-15T08:00:00Z',
-    },
-  ],
-  quotations: [
-    {
-      id: 'quo_panasonic_01',
-      businessId: 'biz_hoksambath_01',
-      clientId: 'cli_panasonic_01',
-      quoteNumber: 'QUO-2026-001',
-      issueDate: '2026-09-01',
-      validUntil: '2026-09-20',
-      items: [
-        {
-          id: 'item_q1_1',
-          name: 'Influencer Marketing Campaign & Direction',
-          description: 'Influencer video campaign for Panasonic Cambodia appliances: outreach, storyboard, and editing.',
-          quantity: 1,
-          unitPrice: 450,
-          amount: 450,
-        },
-        {
-          id: 'item_q1_2',
-          name: 'Commercial TVC & Festive Campaign Production',
-          description: 'Panasonic New Year festive cooking video campaign showcasing kitchen appliances with warm seasonal storytelling.',
-          quantity: 1,
-          unitPrice: 400,
-          amount: 400,
-        },
-      ],
-      subtotal: 850,
-      discount: 50,
-      discountType: 'fixed',
-      discountValue: 50,
-      tax: 0,
-      taxPercentage: 0,
-      total: 800,
-      currency: 'USD',
+    business: {
+      id: 'biz_local_01',
+      userId: 'usr_local_01',
+      name: '',
+      khmerName: '',
+      ownerName: '',
+      email: '',
+      phone: '',
+      address: '',
+      province: 'Phnom Penh',
+      website: '',
+      tagline: '',
+      socialLinks: {},
+      defaultCurrency: 'USD',
+      currencyDisplayMode: 'DUAL',
       khrExchangeRate: 4100,
-      paymentTerms: '50% advance deposit via ABA Bank KHQR, 50% upon video release.',
-      notes: 'Final 4K deliverables uploaded to Google Drive with raw project archives.',
-      status: 'accepted',
-      templateStyle: 'creator',
-      publicShareId: 'PANASONIC-CAMPAIGN-01',
-      acceptedAt: '2026-09-03T11:20:00Z',
-      acceptedByName: 'Panasonic Cambodia Marketing',
-      acceptanceSignature: 'Panasonic KH Lead',
-      convertedToInvoiceId: 'inv_panasonic_01',
-      createdAt: '2026-09-01T09:00:00Z',
-      updatedAt: '2026-09-03T11:20:00Z',
-    },
-    {
-      id: 'quo_aupp_02',
-      businessId: 'biz_hoksambath_01',
-      clientId: 'cli_aupp_02',
-      quoteNumber: 'QUO-2026-002',
-      issueDate: '2026-09-10',
-      validUntil: '2026-09-25',
-      items: [
-        {
-          id: 'item_q2_1',
-          name: 'Full-Cycle Brand Video Production (4K Cinema)',
-          description: 'AUPP student and faculty interview production: mood boards, location scouting, multi-camera shooting & sound mix.',
-          quantity: 1,
-          unitPrice: 650,
-          amount: 650,
-        },
-      ],
-      subtotal: 650,
-      discount: 0,
-      discountType: 'percentage',
-      discountValue: 0,
-      tax: 0,
+      defaultLanguage: 'en',
+      paymentDetails: {
+        bankName: 'ABA Bank',
+        accountName: '',
+        accountNumber: '',
+        bakongAccountId: '',
+        additionalInstructions: '',
+      },
+      quotationPrefix: 'QUO-2026-',
+      invoicePrefix: 'INV-2026-',
+      defaultTemplate: 'creator',
+      defaultPaymentTerms: '50% deposit upon confirmation, 50% upon delivery.',
       taxPercentage: 0,
-      total: 650,
-      currency: 'USD',
-      khrExchangeRate: 4100,
-      paymentTerms: '50% deposit upon confirmation, 50% on master file delivery.',
-      notes: 'Filming scheduled at AUPP Campus main auditorium and library.',
-      status: 'sent',
-      templateStyle: 'minimal',
-      publicShareId: 'AUPP-INTERVIEW-02',
-      createdAt: '2026-09-10T10:30:00Z',
-      updatedAt: '2026-09-10T10:30:00Z',
+      createdAt: now,
+      updatedAt: now,
     },
-    {
-      id: 'quo_yeos_03',
-      businessId: 'biz_hoksambath_01',
-      clientId: 'cli_yeos_03',
-      quoteNumber: 'QUO-2026-003',
-      issueDate: '2026-09-15',
-      validUntil: '2026-09-30',
-      items: [
-        {
-          id: 'item_q3_1',
-          name: 'Commercial TVC & Festive Campaign Production',
-          description: "Yeo's Khmer New Year TV commercial creative concept, talent coordination, and holiday broadcast production.",
-          quantity: 1,
-          unitPrice: 850,
-          amount: 850,
-        },
-      ],
-      subtotal: 850,
-      discount: 50,
-      discountType: 'fixed',
-      discountValue: 50,
-      tax: 0,
-      taxPercentage: 0,
-      total: 800,
-      currency: 'USD',
-      khrExchangeRate: 4100,
-      paymentTerms: 'Full payment within 15 days of invoice date via ABA / Bakong.',
-      notes: 'Includes broadcast TV license and social media digital rights.',
-      status: 'draft',
-      templateStyle: 'professional',
-      publicShareId: 'YEOS-KHMER-NY-03',
-      createdAt: '2026-09-15T15:00:00Z',
-      updatedAt: '2026-09-15T15:00:00Z',
-    },
-  ],
-  invoices: [
-    {
-      id: 'inv_panasonic_01',
-      businessId: 'biz_hoksambath_01',
-      clientId: 'cli_panasonic_01',
-      quotationId: 'quo_panasonic_01',
-      invoiceNumber: 'INV-2026-001',
-      issueDate: '2026-09-04',
-      dueDate: '2026-09-24',
-      items: [
-        {
-          id: 'item_inv1_1',
-          name: 'Influencer Marketing Campaign & Direction',
-          description: 'Influencer video campaign for Panasonic Cambodia appliances: outreach, storyboard, and editing.',
-          quantity: 1,
-          unitPrice: 450,
-          amount: 450,
-        },
-        {
-          id: 'item_inv1_2',
-          name: 'Commercial TVC & Festive Campaign Production',
-          description: 'Panasonic New Year festive cooking video campaign showcasing kitchen appliances with warm seasonal storytelling.',
-          quantity: 1,
-          unitPrice: 400,
-          amount: 400,
-        },
-      ],
-      subtotal: 850,
-      discount: 50,
-      discountType: 'fixed',
-      discountValue: 50,
-      tax: 0,
-      taxPercentage: 0,
-      total: 800,
-      paidAmount: 400,
-      outstandingBalance: 400,
-      currency: 'USD',
-      khrExchangeRate: 4100,
-      paymentTerms: '50% advance deposit via ABA Bank KHQR, 50% upon video release.',
-      notes: 'Advance deposit received. Remaining balance of $400 (1,640,000 ៛) due upon publication.',
-      status: 'partially_paid',
-      templateStyle: 'creator',
-      publicShareId: 'INV-PANASONIC-01',
-      createdAt: '2026-09-04T09:00:00Z',
-      updatedAt: '2026-09-04T14:30:00Z',
-    },
-  ],
-  payments: [
-    {
-      id: 'pay_panasonic_deposit',
-      invoiceId: 'inv_panasonic_01',
-      businessId: 'biz_hoksambath_01',
-      amount: 400,
-      currency: 'USD',
-      date: '2026-09-04',
-      paymentMethod: 'aba_bank',
-      reference: 'ABA-KHQR-9921471',
-      notes: '50% advance deposit paid via ABA Mobile KHQR by Panasonic Cambodia.',
-      createdAt: '2026-09-04T14:30:00Z',
-    },
-  ],
+    clients: [],
+    services: [],
+    quotations: [],
+    invoices: [],
+    payments: [],
+  };
 };
 
 class DatabaseService {
@@ -537,6 +244,7 @@ class DatabaseService {
 
   private loadFromStorage(): DatabaseState {
     try {
+      localStorage.removeItem(LEGACY_DEMO_KEY);
       const stored = localStorage.getItem(STORAGE_KEY_PREFIX);
       if (stored) {
         const parsed = JSON.parse(stored);
@@ -545,11 +253,11 @@ class DatabaseService {
         }
       }
     } catch {
-      // Fallback
+      // Fallback to clean empty state
     }
-    const seeded = this.syncOverdueState(JSON.parse(JSON.stringify(DEFAULT_SEED_DATA)));
-    this.saveToStorage(seeded);
-    return seeded;
+    const fresh = createEmptyState();
+    this.saveToStorage(fresh);
+    return fresh;
   }
 
   private syncOverdueState(state: DatabaseState): DatabaseState {
@@ -1249,13 +957,13 @@ class DatabaseService {
   }
 
   // Backup & Reset
-  public resetToSampleData(): void {
-    this.state = JSON.parse(JSON.stringify(DEFAULT_SEED_DATA));
+  public resetWorkspace(): void {
+    this.state = createEmptyState();
     this.notify();
   }
 
   public resetToSeedData(): void {
-    this.resetToSampleData();
+    this.resetWorkspace();
   }
 
   public exportData(): string {

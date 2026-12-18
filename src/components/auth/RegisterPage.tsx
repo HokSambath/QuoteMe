@@ -26,7 +26,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   const [name, setName] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('+855 ');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [currency, setCurrency] = useState<Currency>('USD');
   const [agreeTerms, setAgreeTerms] = useState(true);
@@ -36,7 +36,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
     if (!email || !name) return;
     onRegisterSuccess({
       name,
-      businessName: businessName || `${name} Productions`,
+      businessName: businessName || `${name} Studio`,
       email,
       phone,
       currency,
@@ -105,7 +105,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Sopheak Chan"
+                    placeholder="Your Full Name"
                     className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
@@ -121,7 +121,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                     type="text"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder="Sopheak Media Studio"
+                    placeholder="Your Studio or Business Name"
                     className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>
@@ -140,7 +140,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="sopheak@media.kh"
+                    placeholder="you@example.com"
                     className="w-full pl-10 pr-3.5 py-2.5 text-xs font-medium border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   />
                 </div>

@@ -20,9 +20,9 @@ interface KhqrBadgeProps {
 
 export const KhqrBadge: React.FC<KhqrBadgeProps> = ({
   bankName = 'ABA Bank',
-  accountName = 'SOPHEAK CHAN',
-  accountNumber = '001 888 999',
-  bakongAccountId = 'sopheakchan@ababank',
+  accountName = 'ACCOUNT NAME',
+  accountNumber = '000 000 000',
+  bakongAccountId = '',
   customQrUrl,
   amount,
   currency = 'USD',

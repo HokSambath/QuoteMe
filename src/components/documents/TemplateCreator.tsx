@@ -38,7 +38,7 @@ export const TemplateCreator: React.FC<TemplateProps> = ({
               />
             ) : (
               <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center font-black text-xl text-white shadow-md border-2 border-white/20">
-                {business.name.charAt(0)}
+                {(business.name || 'Q').trim().charAt(0).toUpperCase()}
               </div>
             )}
             <div>
@@ -52,11 +52,13 @@ export const TemplateCreator: React.FC<TemplateProps> = ({
                   : 'QUOTATION'}
               </span>
               <h1 className="text-lg sm:text-xl font-black tracking-tight text-white">
-                {business.name}
+                {business.name || 'My Business'}
               </h1>
-              <p className="text-[11px] text-slate-300 font-medium">
-                {business.ownerName} {business.address ? `• ${business.address}` : ''}
-              </p>
+              {(business.ownerName || business.address) && (
+                <p className="text-[11px] text-slate-300 font-medium">
+                  {[business.ownerName, business.address].filter(Boolean).join(' • ')}
+                </p>
+              )}
             </div>
           </div>
 

@@ -40,16 +40,14 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
     ...initialBusiness,
     bankAccount: initialBusiness.bankAccount || initialBusiness.paymentDetails || {
       bankName: 'ABA Bank',
-      accountName: 'SOPHEAK MEDIA',
-      accountNumber: '001 234 567',
+      accountName: '',
+      accountNumber: '',
       currency: 'USD',
     },
   });
 
-  const [services, setServices] = useState(DEFAULT_POPULAR_SERVICES);
-  const [selectedServices, setSelectedServices] = useState<string[]>(
-    DEFAULT_POPULAR_SERVICES.slice(0, 3).map((s) => s.name)
-  );
+  const [services] = useState(DEFAULT_POPULAR_SERVICES);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
 
   const toggleService = (name: string) => {
     setSelectedServices((prev) =>
@@ -128,7 +126,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   type="text"
                   value={businessData.name}
                   onChange={(e) => setBusinessData({ ...businessData, name: e.target.value })}
-                  placeholder="e.g. Sopheak Media Studio"
+                  placeholder="e.g. Your Studio Name"
                   className="w-full px-3.5 py-2.5 text-xs font-semibold border border-slate-300 rounded-xl"
                 />
               </div>
@@ -141,7 +139,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   type="text"
                   value={businessData.khmerName || ''}
                   onChange={(e) => setBusinessData({ ...businessData, khmerName: e.target.value })}
-                  placeholder="ឧទាហរណ៍៖ សុភ័ក្រ្ត មេឌា"
+                  placeholder="ឈ្មោះអាជីវកម្មជាភាសាខ្មែរ"
                   className="w-full px-3.5 py-2.5 text-xs font-kantumruy font-semibold border border-slate-300 rounded-xl"
                 />
               </div>
@@ -154,7 +152,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                   type="text"
                   value={businessData.ownerName}
                   onChange={(e) => setBusinessData({ ...businessData, ownerName: e.target.value })}
-                  placeholder="e.g. Sopheak Chan"
+                  placeholder="e.g. Your Full Name"
                   className="w-full px-3.5 py-2.5 text-xs font-semibold border border-slate-300 rounded-xl"
                 />
               </div>
@@ -244,7 +242,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                         },
                       })
                     }
-                    placeholder="e.g. SOPHEAK CHAN"
+                    placeholder="e.g. ACCOUNT HOLDER NAME"
                     className="w-full px-3.5 py-2.5 text-xs font-bold uppercase border border-slate-300 rounded-xl"
                   />
                 </div>
@@ -360,10 +358,10 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Step 4 of 4</span>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
-                Select Your Standard Creator Packages
+                Optional Starter Service Packages
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                We'll prepopulate these into your catalog so you can add them to quotes with 1 click.
+                Pick any optional starter items to add to your service library, or skip and create your own custom services on the dashboard.
               </p>
             </div>
 

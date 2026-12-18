@@ -67,7 +67,7 @@ export interface PaymentDetails {
   accountName: string;
   accountNumber: string;
   khqrCodeUrl?: string; // Image URL or base64
-  bakongAccountId?: string; // e.g. sopheak@ababank
+  bakongAccountId?: string; // e.g. username@ababank
   qrString?: string;
   currency?: Currency;
   additionalInstructions?: string;
@@ -76,8 +76,8 @@ export interface PaymentDetails {
 export interface Business {
   id: string;
   userId: string;
-  name: string; // Business or Creator name e.g. "Sopheak Media Studio"
-  ownerName: string; // "Sopheak Chan"
+  name: string; // Business or Creator name
+  ownerName: string; // Owner or Representative name
   khmerName?: string; // Khmer script name
   tagline?: string;
   contactPerson?: string;

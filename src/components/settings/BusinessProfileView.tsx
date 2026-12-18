@@ -36,16 +36,11 @@ export const BusinessProfileView: React.FC<BusinessProfileViewProps> = ({
     ...business,
     bankAccount: business.bankAccount || business.paymentDetails || {
       bankName: 'ABA Bank',
-      accountName: 'HOK SAMBATH',
-      accountNumber: '070 555 882',
+      accountName: '',
+      accountNumber: '',
       currency: 'USD',
     },
-    socialLinks: business.socialLinks || {
-      telegram: 'https://t.me/hoksambath',
-      tiktok: 'https://www.tiktok.com/@bwin_tech',
-      youtube: 'https://www.youtube.com/@BwinTech',
-      facebook: 'https://www.facebook.com/BwinTech',
-    },
+    socialLinks: business.socialLinks || {},
   });
 
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -132,7 +127,7 @@ export const BusinessProfileView: React.FC<BusinessProfileViewProps> = ({
                 required
                 value={formData.name}
                 onChange={(e) => handleFieldChange('name', e.target.value)}
-                placeholder="e.g. B-win Tech"
+                placeholder="e.g. Your Studio Name"
                 className="w-full px-3.5 py-2.5 text-xs font-semibold border border-slate-300 rounded-xl"
               />
             </div>
@@ -145,7 +140,7 @@ export const BusinessProfileView: React.FC<BusinessProfileViewProps> = ({
                 type="text"
                 value={formData.khmerName || ''}
                 onChange={(e) => handleFieldChange('khmerName', e.target.value)}
-                placeholder="ឧ. ហុក សម្បត្តិ - B-win Tech"
+                placeholder="ឈ្មោះអាជីវកម្មជាភាសាខ្មែរ"
                 className="w-full px-3.5 py-2.5 text-xs font-kantumruy font-semibold border border-slate-300 rounded-xl"
               />
             </div>
@@ -159,7 +154,7 @@ export const BusinessProfileView: React.FC<BusinessProfileViewProps> = ({
                 required
                 value={formData.ownerName}
                 onChange={(e) => handleFieldChange('ownerName', e.target.value)}
-                placeholder="e.g. Hok Sambath"
+                placeholder="e.g. Your Full Name"
                 className="w-full px-3.5 py-2.5 text-xs font-semibold border border-slate-300 rounded-xl"
               />
             </div>
@@ -295,7 +290,7 @@ export const BusinessProfileView: React.FC<BusinessProfileViewProps> = ({
                   required
                   value={formData.bankAccount?.accountName || ''}
                   onChange={(e) => handleBankChange('accountName', e.target.value.toUpperCase())}
-                  placeholder="e.g. SOPHEAK CHAN"
+                  placeholder="e.g. ACCOUNT HOLDER NAME"
                   className="w-full px-3.5 py-2.5 text-xs font-bold uppercase border border-slate-300 rounded-xl"
                 />
               </div>
@@ -322,7 +317,7 @@ export const BusinessProfileView: React.FC<BusinessProfileViewProps> = ({
                   type="text"
                   value={formData.bankAccount?.qrString || ''}
                   onChange={(e) => handleBankChange('qrString', e.target.value)}
-                  placeholder="e.g. sopheak@ababank or 000201010211..."
+                  placeholder="e.g. username@ababank or 000201010211..."
                   className="w-full px-3.5 py-2.5 text-xs font-mono border border-slate-300 rounded-xl"
                 />
               </div>

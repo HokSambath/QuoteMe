@@ -63,38 +63,38 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
   );
   const [savedFeedback, setSavedFeedback] = useState(false);
 
-  // Mock document data for the live interactive preview
+  // Sample layout preview for interactive theme inspection
   const sampleClient: Client = {
-    id: 'sample_c',
+    id: 'preview_client',
     businessId: business.id,
-    name: 'Smart Axiata Cambodia',
+    name: 'Client Company Ltd.',
     company: 'Marketing & Brand Division',
-    email: 'partnerships@smart.com.kh',
-    phone: '+855 10 200 300',
+    email: 'billing@clientcompany.com',
+    phone: '+855 12 000 000',
     cityProvince: 'Phnom Penh',
     createdAt: '',
   };
 
   const sampleQuote: Quotation = {
-    id: 'sample_q',
+    id: 'preview_quote',
     businessId: business.id,
     clientId: sampleClient.id,
-    quoteNumber: 'QUO-2026-DEMO',
+    quoteNumber: `${business.quotationPrefix || 'QUO-2026-'}001`,
     issueDate: new Date().toISOString().split('T')[0],
     validUntil: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
     items: [
       {
         id: '1',
-        name: '1x YouTube Sponsored Showcase',
-        description: 'Dedicated 8-min 4K integration highlighting new mobile service.',
+        name: '1x Featured Production Package',
+        description: 'Full creative production, editing, and asset delivery.',
         quantity: 1,
         unitPrice: 850,
         amount: 850,
       },
       {
         id: '2',
-        name: '2x TikTok / Instagram Reels',
-        description: 'Vertical creator reels + music sync & campaign hashtag tags.',
+        name: '2x Social Media Assets',
+        description: 'Vertical format deliverables with revisions.',
         quantity: 2,
         unitPrice: 200,
         amount: 400,
@@ -109,11 +109,11 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
     total: 1200,
     currency: business.defaultCurrency,
     khrExchangeRate: business.khrExchangeRate || 4100,
-    paymentTerms: '50% deposit before filming, 50% upon draft delivery via ABA Bank',
+    paymentTerms: '50% deposit before start, 50% upon final delivery via ABA Bank',
     notes: 'Thank you for partnering with us!',
     status: 'draft',
     templateStyle: selectedTemplate,
-    publicShareId: 'demo_share',
+    publicShareId: 'preview_sample',
     createdAt: '',
     updatedAt: '',
   };

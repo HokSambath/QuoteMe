@@ -30,7 +30,6 @@ interface SidebarProps {
   clientsCount?: number;
   servicesCount?: number;
   paymentsCount?: number;
-  onOpenDeveloperInfo?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -42,7 +41,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
   clientsCount,
   servicesCount,
   paymentsCount,
-  onOpenDeveloperInfo,
 }) => {
   const t = translations[lang];
 
@@ -136,47 +134,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* Developer Profile (Scraped from hoksambath.com) */}
+      {/* Quick Tip Banner */}
       <div className="mt-6 space-y-3">
-        <div className="p-3 bg-slate-900 text-white rounded-2xl shadow-sm border border-slate-800">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400">
-              Developer Info
-            </span>
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-xs">
-              HS
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold text-white truncate">Hok Sambath</div>
-              <div className="text-[10px] text-slate-400 truncate">Video Director & Tech Review</div>
-            </div>
-          </div>
-          <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1">
-            <a
-              href="https://hoksambath.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[10px] font-semibold text-indigo-300 hover:text-white flex items-center gap-1 transition-colors"
-            >
-              <span>hoksambath.com</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-            {onOpenDeveloperInfo && (
-              <button
-                type="button"
-                onClick={onOpenDeveloperInfo}
-                className="px-2 py-0.5 text-[10px] font-bold bg-white/10 hover:bg-white/20 text-white rounded-md transition-colors"
-              >
-                Details
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Cambodian Creator Tip Banner */}
         <div className="p-3 bg-gradient-to-br from-indigo-50/80 to-purple-50/60 rounded-2xl border border-indigo-100/80">
           <div className="text-[11px] font-bold text-indigo-900 flex items-center gap-1.5">
             <span>Fast Quotation Tip</span>

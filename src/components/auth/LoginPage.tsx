@@ -17,23 +17,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onNavigateLanding,
   onSelectLanguage,
 }) => {
-  const [email, setEmail] = useState('sopheak@media.kh');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) {
+    if (!email.trim()) {
       setError('Please enter your email');
       return;
     }
-    onLoginSuccess(email);
-  };
-
-  const handleQuickLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    onLoginSuccess(demoEmail);
+    onLoginSuccess(email.trim());
   };
 
   return (
@@ -124,7 +119,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </label>
                 <button
                   type="button"
-                  onClick={() => setInfoMsg('Demo workspace password: password123 (or use 1-Click Demo Login below).')}
+                  onClick={() =>
+                    setInfoMsg(
+                      'This workspace stores your data locally in your browser. Enter your email to open your workspace, or register a new profile below.'
+                    )
+                  }
                   className="text-xs font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
                 >
                   Forgot?
@@ -160,43 +159,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </button>
           </form>
 
-          {/* Quick Demo Access */}
-          <div className="pt-4 border-t border-slate-100">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center mb-3">
-              Or 1-Click Demo Login
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('sopheak@media.kh')}
-                className="p-2.5 text-left border border-slate-200 rounded-xl hover:bg-indigo-50/60 hover:border-indigo-200 transition-all text-xs"
-              >
-                <div className="font-bold text-slate-900 flex items-center gap-1">
-                  <span>🎬 Sopheak Media</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">Video Creator & Studio</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('chanthy@design.kh')}
-                className="p-2.5 text-left border border-slate-200 rounded-xl hover:bg-indigo-50/60 hover:border-indigo-200 transition-all text-xs"
-              >
-                <div className="font-bold text-slate-900 flex items-center gap-1">
-                  <span>🎨 Chanthy Design</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">Freelance Designer</div>
-              </button>
-            </div>
-          </div>
-
-          <div className="text-center pt-2 text-xs text-slate-500">
+          <div className="text-center pt-4 border-t border-slate-100 text-xs text-slate-500">
             Don't have an account yet?{' '}
             <button
+              type="button"
               onClick={onNavigateRegister}
-              className="font-bold text-indigo-600 hover:text-indigo-800"
+              className="font-bold text-indigo-600 hover:text-indigo-800 cursor-pointer"
             >
-              Sign up free →
+              Get started free →
             </button>
           </div>
         </div>

@@ -20,7 +20,6 @@ interface NavbarProps {
   user?: User;
   onSearchClick?: () => void;
   onOpenSettings?: () => void;
-  onOpenDeveloperInfo?: () => void;
   currentView?: any;
   onNavigate?: (view: any) => void;
   currencyMode?: any;
@@ -36,7 +35,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   business,
   user,
   onOpenSettings,
-  onOpenDeveloperInfo,
   onNavigate,
 }) => {
   const activeLang = lang || currentLang || 'en';
@@ -66,12 +64,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <p className="hidden md:block text-[11px] text-slate-500 font-medium truncate max-w-[200px]">
-                {business.name || 'B-win Tech'}
+                {business.name || 'My Workspace'}
               </p>
             </div>
           </div>
 
-          {/* Center search / quick stats / Developer Info banner */}
+          {/* Center quick info pill */}
           <div className="hidden lg:flex items-center gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-500 bg-slate-100/80 px-3 py-1.5 rounded-full border border-slate-200">
               <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
@@ -81,19 +79,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-slate-300">|</span>
               <span className="font-medium text-emerald-700">ABA & Bakong Ready</span>
             </div>
-
-            {/* Scraped Developer Info quick button */}
-            {onOpenDeveloperInfo && (
-              <button
-                type="button"
-                onClick={onOpenDeveloperInfo}
-                className="flex items-center gap-1.5 text-xs text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100/80 px-3 py-1.5 rounded-full border border-indigo-200 transition-colors font-semibold"
-                title="View Developer Portfolio & Info scraped from hoksambath.com"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-600"></span>
-                <span>Dev: Hok Sambath</span>
-              </button>
-            )}
           </div>
 
           {/* Right Action buttons */}
@@ -145,20 +130,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Profile Avatar / Settings trigger */}
             <button
               onClick={handleSettingsClick}
-              className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl hover:bg-slate-100 transition-colors border border-transparent hover:border-slate-200"
+              className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl hover:bg-slate-100 transition-colors border border-transparent hover:border-slate-200 cursor-pointer"
               title="Business Settings & Profile"
             >
-              <img
-                src={
-                  business.logoUrl ||
-                  user?.avatarUrl ||
-                  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'
-                }
-                alt={business.ownerName}
-                className="w-8 h-8 rounded-lg object-cover border border-slate-200 shadow-xs"
-              />
-              <span className="hidden md:block text-xs font-semibold text-slate-700 max-w-[90px] truncate text-left">
-                {business.ownerName}
+              {business.logoUrl || user?.avatarUrl ? (
+                <img
+                  src={business.logoUrl || user?.avatarUrl}
+                  alt={business.ownerName || business.name || 'Profile'}
+                  className="w-8 h-8 rounded-lg object-cover border border-slate-200 shadow-xs"
+                />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center border border-indigo-200">
+                  {(business.ownerName || business.name || 'Q').trim().charAt(0).toUpperCase()}
+                </div>
+              )}
+              <span className="hidden md:block text-xs font-semibold text-slate-700 max-w-[110px] truncate text-left">
+                {business.ownerName || business.name || 'Setup Profile'}
               </span>
             </button>
           </div>

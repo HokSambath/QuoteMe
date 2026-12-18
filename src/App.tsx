@@ -43,11 +43,12 @@ import { PublicInvoiceView } from './components/invoices/PublicInvoiceView';
 import { ClientModal } from './components/clients/ClientModal';
 import { ServiceModal } from './components/services/ServiceModal';
 import { RecordPaymentModal } from './components/invoices/RecordPaymentModal';
-import { DeveloperInfoModal } from './components/common/DeveloperInfoModal';
+
+const SESSION_KEY = 'quoteme_session_active';
 
 export default function App() {
-  // Navigation State
-  const [currentView, setCurrentView] = useState<ViewMode>('dashboard');
+  // Navigation State: always open on the main Landing Page
+  const [currentView, setCurrentView] = useState<ViewMode>('landing');
   const [lang, setLang] = useState<Language>('en');
   const [currencyMode, setCurrencyMode] = useState<CurrencyDisplayMode>('DUAL');
 
@@ -77,7 +78,14 @@ export default function App() {
   const [paymentInvoice, setPaymentInvoice] = useState<Invoice | null>(null);
   const [paymentSelectorInvoices, setPaymentSelectorInvoices] = useState<Invoice[] | undefined>(undefined);
   const [editingPayment, setEditingPayment] = useState<Payment | null>(null);
-  const [isDeveloperModalOpen, setIsDeveloperModalOpen] = useState(false);
+
+  const activateSession = useCallback(() => {
+    try {
+      localStorage.setItem(SESSION_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   // Toast notifications
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -183,7 +191,9 @@ export default function App() {
     setCurrentView(view);
     setPublicQuoteShareId(null);
     setPublicInvoiceId(null);
-    if (window.location.pathname !== '/') {
+    if (view === 'landing') {
+      window.history.replaceState({}, '', '/');
+    } else if (window.location.pathname !== '/') {
       window.history.replaceState({}, '', `/#${view}`);
     } else {
       window.location.hash = view;
@@ -250,9 +260,9 @@ export default function App() {
       clients.find((c) => c.id === clientId) || {
         id: 'client_placeholder',
         businessId: business.id,
-        name: 'Client Partner',
-        phone: '+855 12 345 678',
-        email: 'client@company.com.kh',
+        name: 'Client',
+        phone: '',
+        email: '',
         createdAt: '',
       }
     );
@@ -376,7 +386,10 @@ export default function App() {
         lang={lang}
         onGetStarted={() => navigate('register')}
         onLogin={() => navigate('login')}
-        onExploreDemo={() => navigate('dashboard')}
+        onStartWorkspace={() => {
+          activateSession();
+          navigate('dashboard');
+        }}
         onSelectLanguage={setLang}
       />
     );
@@ -389,7 +402,12 @@ export default function App() {
     return (
       <LoginPage
         lang={lang}
-        onLoginSuccess={() => {
+        onLoginSuccess={(email) => {
+          activateSession();
+          if (email && !business.email) {
+            db.updateBusinessProfile({ email });
+            refreshData();
+          }
           navigate('dashboard');
         }}
         onNavigateRegister={() => navigate('register')}
@@ -407,6 +425,7 @@ export default function App() {
       <RegisterPage
         lang={lang}
         onRegisterSuccess={(accountData) => {
+          activateSession();
           db.updateBusinessProfile({
             ownerName: accountData.name,
             name: accountData.businessName,
@@ -433,22 +452,26 @@ export default function App() {
         initialBusiness={business}
         lang={lang}
         onComplete={(updatedBusiness, selectedServices) => {
+          activateSession();
           db.updateBusinessProfile(updatedBusiness);
           selectedServices.forEach((srv) => {
             if (srv.name && srv.defaultPrice) {
               db.createService({
                 name: srv.name,
-                description: 'Pre-packaged creator deliverable',
+                description: 'Standard service deliverable',
                 defaultPrice: srv.defaultPrice,
                 currency: srv.currency || 'USD',
-                category: srv.category || 'Creator',
+                category: srv.category || 'General',
               });
             }
           });
           refreshData();
           navigate('dashboard');
         }}
-        onSkipToDashboard={() => navigate('dashboard')}
+        onSkipToDashboard={() => {
+          activateSession();
+          navigate('dashboard');
+        }}
       />
     );
   }
@@ -476,7 +499,6 @@ export default function App() {
           setCurrentView('create-invoice');
         }}
         onOpenSettings={() => navigate('settings')}
-        onOpenDeveloperInfo={() => setIsDeveloperModalOpen(true)}
       />
 
       {/* Main Workspace Frame */}
@@ -491,7 +513,6 @@ export default function App() {
           clientsCount={clients.length}
           servicesCount={services.length}
           paymentsCount={payments.length}
-          onOpenDeveloperInfo={() => setIsDeveloperModalOpen(true)}
         />
 
         {/* Dynamic Main Workspace Content */}
@@ -1025,9 +1046,15 @@ export default function App() {
                 showToast('Settings saved!', 'success');
               }}
               onResetData={() => {
-                db.resetToSeedData();
+                db.resetWorkspace();
+                try {
+                  localStorage.removeItem(SESSION_KEY);
+                } catch {
+                  // Ignore storage errors
+                }
                 refreshData();
-                showToast('Demo data restored cleanly.', 'info');
+                navigate('landing');
+                showToast('All workspace data cleared.', 'info');
               }}
             />
           )}
@@ -1104,11 +1131,6 @@ export default function App() {
             'success'
           );
         }}
-      />
-
-      <DeveloperInfoModal
-        isOpen={isDeveloperModalOpen}
-        onClose={() => setIsDeveloperModalOpen(false)}
       />
 
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />

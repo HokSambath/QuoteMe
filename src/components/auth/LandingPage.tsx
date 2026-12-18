@@ -23,16 +23,15 @@ interface LandingPageProps {
   lang: Language;
   onGetStarted: () => void;
   onLogin: () => void;
-  onExploreDemo: () => void;
+  onStartWorkspace: () => void;
   onSelectLanguage: (l: Language) => void;
 }
 
 export const LandingPage: React.FC<LandingPageProps> = ({
-  business,
   lang,
   onGetStarted,
   onLogin,
-  onExploreDemo,
+  onStartWorkspace,
   onSelectLanguage,
 }) => {
   return (
@@ -54,7 +53,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
           <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
             <a href="#features" className="hover:text-indigo-600 transition-colors">Features</a>
-            <a href="#demo" className="hover:text-indigo-600 transition-colors">Interactive Preview</a>
+            <a href="#preview" className="hover:text-indigo-600 transition-colors">Interactive Preview</a>
             <a href="#banks" className="hover:text-indigo-600 transition-colors">Supported Banks</a>
             <a href="#pricing" className="hover:text-indigo-600 transition-colors">Pricing</a>
           </div>
@@ -130,11 +129,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </button>
 
                 <button
-                  onClick={onExploreDemo}
-                  className="w-full sm:w-auto px-5 py-3.5 text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition-all shadow-xs flex items-center justify-center gap-2"
+                  onClick={onStartWorkspace}
+                  className="w-full sm:w-auto px-5 py-3.5 text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current text-indigo-600" />
-                  <span>Launch Live App Dashboard</span>
+                  <span>Open Workspace</span>
                 </button>
               </div>
 
@@ -156,24 +155,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
 
             {/* Right Hero Visual Card */}
-            <div className="lg:col-span-5 relative" id="demo">
+            <div className="lg:col-span-5 relative" id="preview">
               <div className="relative mx-auto max-w-md bg-white rounded-3xl border border-slate-200 p-6 shadow-xl space-y-5">
                 {/* Header Mockup */}
                 <div className="flex items-start justify-between border-b border-slate-100 pb-4">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                      LIVE QUOTATION PREVIEW
+                      QUOTATION PREVIEW
                     </span>
                     <h3 className="font-extrabold text-slate-900 text-base mt-0.5">
-                      Sopheak Media Studio
+                      Your Brand / Studio
                     </h3>
-                    <p className="text-xs text-slate-500 font-kantumruy">ស្ទូឌីយោ ផលិតមាតិកាឌីជីថល</p>
+                    <p className="text-xs text-slate-500 font-kantumruy">ឈ្មោះអាជីវកម្ម ឬស្ទូឌីយោរបស់អ្នក</p>
                   </div>
                   <div className="text-right">
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                      QUO-2026-088
+                      QUO-2026-001
                     </span>
-                    <div className="text-[11px] text-slate-400 mt-1">Due in 14 days</div>
+                    <div className="text-[11px] text-slate-400 mt-1">Valid 14 days</div>
                   </div>
                 </div>
 
@@ -181,16 +180,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
                     <div>
-                      <div className="font-bold text-slate-800">1x YouTube Sponsored Video</div>
-                      <div className="text-[11px] text-slate-500">4K video + 3 social cutdowns</div>
+                      <div className="font-bold text-slate-800">1x Creative Production Package</div>
+                      <div className="text-[11px] text-slate-500">Custom deliverables & scope</div>
                     </div>
                     <span className="font-mono font-bold text-slate-900">$850.00</span>
                   </div>
 
                   <div className="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
                     <div>
-                      <div className="font-bold text-slate-800">2x TikTok Product Teasers</div>
-                      <div className="text-[11px] text-slate-500">Fast-paced vertical reel with music</div>
+                      <div className="font-bold text-slate-800">2x Social Media Assets</div>
+                      <div className="text-[11px] text-slate-500">Vertical format with revisions</div>
                     </div>
                     <span className="font-mono font-bold text-slate-900">$400.00</span>
                   </div>
@@ -214,8 +213,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="bg-white p-1.5 rounded-xl border border-slate-200 shrink-0">
                     <KhqrBadge
-                      accountName="SOPHEAK MEDIA"
-                      accountNumber="001 234 567"
+                      accountName="YOUR ACCOUNT"
+                      accountNumber="000 000 000"
+                      bakongAccountId=""
                       amount={1250}
                       bankName="ABA Bank"
                       compact={true}
@@ -237,10 +237,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
                 {/* Quick 1-click CTA inside preview */}
                 <button
-                  onClick={onExploreDemo}
-                  className="w-full py-2.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2"
+                  onClick={onGetStarted}
+                  className="w-full py-2.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Test Client Approval & Invoice Conversion</span>
+                  <span>Create Your First Quote Free</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -443,28 +443,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
             <span className="text-white font-bold">QuoteMe Cambodia</span>
             <span>• Built for local freelancers, studios & creators</span>
-            <span className="text-slate-600">|</span>
-            <span className="text-slate-400">
-              Developer:{' '}
-              <a
-                href="https://hoksambath.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-indigo-400 hover:text-indigo-300 font-semibold underline underline-offset-2"
-              >
-                Hok Sambath
-              </a>
-            </span>
           </div>
           <div className="flex items-center gap-4">
-            <button onClick={onExploreDemo} className="hover:text-white transition-colors">
-              App Dashboard
+            <button onClick={onStartWorkspace} className="hover:text-white transition-colors cursor-pointer">
+              Open Workspace
             </button>
-            <button onClick={onLogin} className="hover:text-white transition-colors">
+            <button onClick={onLogin} className="hover:text-white transition-colors cursor-pointer">
               Sign In
             </button>
-            <button onClick={onGetStarted} className="text-indigo-400 hover:text-indigo-300 font-bold">
-              Register Free
+            <button onClick={onGetStarted} className="text-indigo-400 hover:text-indigo-300 font-bold cursor-pointer">
+              Get Started Free
             </button>
           </div>
         </div>

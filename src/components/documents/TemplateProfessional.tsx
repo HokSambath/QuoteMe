@@ -58,14 +58,18 @@ export const TemplateProfessional: React.FC<TemplateProps> = ({
         </div>
 
         <div className="sm:text-right text-[11px] space-y-0.5">
-          <div className="text-sm font-bold text-slate-900">{business.name}</div>
-          <div className="text-slate-600">{business.ownerName}</div>
-          <div className="text-slate-600">
-            {business.address}, {business.province}, Cambodia
-          </div>
-          <div className="text-slate-600 font-mono">
-            Tel: {business.phone} • {business.email}
-          </div>
+          <div className="text-sm font-bold text-slate-900">{business.name || 'My Business'}</div>
+          {business.ownerName && <div className="text-slate-600">{business.ownerName}</div>}
+          {(business.address || business.province) && (
+            <div className="text-slate-600">
+              {[business.address, business.province, 'Cambodia'].filter(Boolean).join(', ')}
+            </div>
+          )}
+          {(business.phone || business.email) && (
+            <div className="text-slate-600 font-mono">
+              {[business.phone ? `Tel: ${business.phone}` : '', business.email].filter(Boolean).join(' • ')}
+            </div>
+          )}
           {business.website && (
             <div className="text-indigo-700 font-medium">{business.website}</div>
           )}

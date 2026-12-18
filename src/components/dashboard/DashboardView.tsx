@@ -87,10 +87,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-            {business.name}
+            {business.name || 'My Workspace'}
           </h2>
           <p className="text-xs text-indigo-200 max-w-xl">
-            {business.tagline || 'Bilingual quotes, invoices, and ABA KHQR payments for Cambodian creators.'}
+            {business.tagline || 'Create clients, bilingual quotations, and invoices with automated KHQR scan-to-pay.'}
           </p>
         </div>
 
