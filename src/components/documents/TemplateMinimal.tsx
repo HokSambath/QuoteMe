@@ -1,7 +1,6 @@
 import React from 'react';
 import { Quotation, Invoice, Business, Client, Language } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
-import { KhqrBadge } from '../common/KhqrBadge';
 import { StatusBadge } from '../common/Badge';
 
 interface TemplateProps {
@@ -231,29 +230,27 @@ export const TemplateMinimal: React.FC<TemplateProps> = ({
         </div>
       </div>
 
-      {/* Payment Information & KHQR */}
-      <div className="mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-        <div className="space-y-2">
+      {/* Payment Information */}
+      <div className="mt-5 pt-4 border-t border-slate-200 flex flex-col sm:flex-row justify-between gap-4 items-start">
+        <div className="space-y-1.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
             {isKhmer ? 'ព័ត៌មានទូទាត់ប្រាក់' : 'Payment Information'}
           </span>
           <div className="text-[11px] space-y-0.5 text-slate-700">
-            <div className="font-semibold text-slate-900">{business.paymentDetails.bankName}</div>
-            <div>
-              <span className="text-slate-500">{isKhmer ? 'ឈ្មោះគណនី: ' : 'Account Name: '}</span>
-              <span className="font-mono font-medium">{business.paymentDetails.accountName}</span>
-            </div>
-            <div>
-              <span className="text-slate-500">{isKhmer ? 'លេខគណនី: ' : 'Account No: '}</span>
-              <span className="font-mono font-bold text-slate-900">
-                {business.paymentDetails.accountNumber}
-              </span>
-            </div>
-            {business.paymentDetails.bakongAccountId && (
+            {business.paymentDetails.bankName && (
+              <div className="font-semibold text-slate-900">{business.paymentDetails.bankName}</div>
+            )}
+            {business.paymentDetails.accountName && (
               <div>
-                <span className="text-slate-500">Bakong ID: </span>
-                <span className="font-mono text-slate-700">
-                  {business.paymentDetails.bakongAccountId}
+                <span className="text-slate-500">{isKhmer ? 'ឈ្មោះគណនី: ' : 'Account Name: '}</span>
+                <span className="font-mono font-medium">{business.paymentDetails.accountName}</span>
+              </div>
+            )}
+            {business.paymentDetails.accountNumber && (
+              <div>
+                <span className="text-slate-500">{isKhmer ? 'លេខគណនី: ' : 'Account No: '}</span>
+                <span className="font-mono font-bold text-slate-900">
+                  {business.paymentDetails.accountNumber}
                 </span>
               </div>
             )}
@@ -263,38 +260,23 @@ export const TemplateMinimal: React.FC<TemplateProps> = ({
               </p>
             )}
           </div>
+        </div>
 
-          {quotation?.acceptedAt && (
-            <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-[11px] text-emerald-800">
-              <div className="font-bold">
-                ✓ {isKhmer ? 'បានយល់ព្រមដោយអតិថិជន' : 'Accepted by Client'}
-              </div>
-              <div className="text-[10px] text-emerald-700">
-                {quotation.acceptedByName || client.name} • {formatDate(quotation.acceptedAt)}
-              </div>
-              {quotation.acceptanceSignature && (
-                <div className="italic text-xs font-serif mt-0.5 text-emerald-900">
-                  &ldquo;{quotation.acceptanceSignature}&rdquo;
-                </div>
-              )}
+        {quotation?.acceptedAt && (
+          <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-[11px] text-emerald-800 sm:text-right">
+            <div className="font-bold">
+              ✓ {isKhmer ? 'បានយល់ព្រមដោយអតិថិជន' : 'Accepted by Client'}
             </div>
-          )}
-        </div>
-
-        {/* QR Code */}
-        <div className="flex justify-start sm:justify-end">
-          <KhqrBadge
-            bankName={business.paymentDetails.bankName}
-            accountName={business.paymentDetails.accountName}
-            accountNumber={business.paymentDetails.accountNumber}
-            bakongAccountId={business.paymentDetails.bakongAccountId}
-            customQrUrl={business.paymentDetails.khqrCodeUrl}
-            amount={isInvoice && invoice ? invoice.outstandingBalance : document.total}
-            currency={document.currency}
-            khrRate={document.khrExchangeRate}
-            compact
-          />
-        </div>
+            <div className="text-[10px] text-emerald-700">
+              {quotation.acceptedByName || client.name} • {formatDate(quotation.acceptedAt)}
+            </div>
+            {quotation.acceptanceSignature && (
+              <div className="italic text-xs font-serif mt-0.5 text-emerald-900">
+                &ldquo;{quotation.acceptanceSignature}&rdquo;
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Footer & Signature */}

@@ -16,7 +16,6 @@ import {
   Star,
 } from 'lucide-react';
 import { Business, Language } from '../../types';
-import { KhqrBadge } from '../common/KhqrBadge';
 
 interface LandingPageProps {
   business: Business;
@@ -206,32 +205,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <div className="text-right">
                     <div className="text-xl font-black font-mono text-indigo-950">$1,250.00</div>
                     <div className="text-xs font-mono font-bold text-indigo-700">5,125,000 ៛</div>
-                  </div>
-                </div>
-
-                {/* KHQR scan preview */}
-                <div className="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="bg-white p-1.5 rounded-xl border border-slate-200 shrink-0">
-                    <KhqrBadge
-                      accountName="YOUR ACCOUNT"
-                      accountNumber="000 000 000"
-                      bakongAccountId=""
-                      amount={1250}
-                      bankName="ABA Bank"
-                      compact={true}
-                    />
-                  </div>
-                  <div className="space-y-1 text-xs">
-                    <div className="font-bold text-slate-900 flex items-center gap-1">
-                      <QrCode className="w-3.5 h-3.5 text-indigo-600" />
-                      <span>Instant KHQR Scan-to-Pay</span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 leading-tight">
-                      Supported by ABA Mobile, ACLEDA, Wing, Canadia & 30+ Bakong banking apps.
-                    </p>
-                    <div className="text-[10px] font-mono text-emerald-700 font-bold">
-                      ✓ No gateway fees • Direct to bank
-                    </div>
                   </div>
                 </div>
 

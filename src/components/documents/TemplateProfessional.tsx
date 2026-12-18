@@ -1,7 +1,6 @@
 import React from 'react';
 import { Quotation, Invoice, Business, Client, Language } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
-import { KhqrBadge } from '../common/KhqrBadge';
 import { StatusBadge } from '../common/Badge';
 
 interface TemplateProps {
@@ -245,53 +244,41 @@ export const TemplateProfessional: React.FC<TemplateProps> = ({
         </div>
       </div>
 
-      {/* Remittance Banking & KHQR */}
-      <div className="pt-4 border-t-2 border-slate-900 grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+      {/* Remittance Banking */}
+      <div className="pt-4 border-t-2 border-slate-900">
         <div className="text-[11px] space-y-1.5">
           <div className="font-bold uppercase tracking-wider text-slate-900 text-[10px]">
             {isKhmer ? 'ព័ត៌មានផ្ទេរប្រាក់ (Payment Information)' : 'Payment Information'}
           </div>
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-0.5 text-slate-700">
-            <div>
-              <span className="font-semibold text-slate-900">Bank: </span>
-              {business.paymentDetails.bankName}
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-4 text-slate-700">
+            <div className="space-y-0.5">
+              {business.paymentDetails.bankName && (
+                <div>
+                  <span className="font-semibold text-slate-900">Bank: </span>
+                  {business.paymentDetails.bankName}
+                </div>
+              )}
+              {business.paymentDetails.accountName && (
+                <div>
+                  <span className="font-semibold text-slate-900">Account Name: </span>
+                  {business.paymentDetails.accountName}
+                </div>
+              )}
             </div>
-            <div>
-              <span className="font-semibold text-slate-900">Account Name: </span>
-              {business.paymentDetails.accountName}
-            </div>
-            <div>
-              <span className="font-semibold text-slate-900">Account Number: </span>
-              <span className="font-mono font-bold text-red-700">
-                {business.paymentDetails.accountNumber}
-              </span>
-            </div>
-            {business.paymentDetails.bakongAccountId && (
+            {business.paymentDetails.accountNumber && (
               <div>
-                <span className="font-semibold text-slate-900">Bakong ID: </span>
-                <span className="font-mono">{business.paymentDetails.bakongAccountId}</span>
+                <span className="font-semibold text-slate-900">Account Number: </span>
+                <span className="font-mono font-bold text-red-700">
+                  {business.paymentDetails.accountNumber}
+                </span>
               </div>
             )}
             {business.paymentDetails.additionalInstructions && (
-              <p className="text-[10px] text-slate-500 pt-0.5">
+              <p className="text-[10px] text-slate-500 w-full">
                 {business.paymentDetails.additionalInstructions}
               </p>
             )}
           </div>
-        </div>
-
-        <div className="flex justify-start sm:justify-end">
-          <KhqrBadge
-            bankName={business.paymentDetails.bankName}
-            accountName={business.paymentDetails.accountName}
-            accountNumber={business.paymentDetails.accountNumber}
-            bakongAccountId={business.paymentDetails.bakongAccountId}
-            customQrUrl={business.paymentDetails.khqrCodeUrl}
-            amount={isInvoice && invoice ? invoice.outstandingBalance : document.total}
-            currency={document.currency}
-            khrRate={document.khrExchangeRate}
-            compact
-          />
         </div>
       </div>
 

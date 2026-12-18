@@ -1,7 +1,6 @@
 import React from 'react';
 import { Quotation, Invoice, Business, Client, Language } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/formatters';
-import { KhqrBadge } from '../common/KhqrBadge';
 import { StatusBadge } from '../common/Badge';
 import { Youtube, Facebook, Send, Globe, CheckCircle2 } from 'lucide-react';
 
@@ -312,41 +311,47 @@ export const TemplateCreator: React.FC<TemplateProps> = ({
         </div>
       </div>
 
-      {/* Payment & KHQR Section */}
-      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="space-y-1 text-left w-full sm:w-auto">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block">
-            {isKhmer ? 'ទូទាត់រហ័សតាមធនាគារកម្ពុជា' : 'Payment Information'}
-          </span>
-          <div className="text-xs font-bold text-slate-900">
-            {business.paymentDetails.bankName}
+      {/* Payment Section */}
+      {(business.paymentDetails.bankName ||
+        business.paymentDetails.accountName ||
+        business.paymentDetails.accountNumber) && (
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1 text-left">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 block">
+              {isKhmer ? 'ព័ត៌មានទូទាត់ប្រាក់' : 'Payment Information'}
+            </span>
+            {business.paymentDetails.bankName && (
+              <div className="text-xs font-bold text-slate-900">
+                {business.paymentDetails.bankName}
+              </div>
+            )}
+            {business.paymentDetails.accountName && (
+              <div className="text-[11px] text-slate-600">
+                {isKhmer ? 'ឈ្មោះម្ចាស់គណនី: ' : 'Account Name: '}
+                <span className="font-semibold text-slate-900">
+                  {business.paymentDetails.accountName}
+                </span>
+              </div>
+            )}
+            {business.paymentDetails.additionalInstructions && (
+              <p className="text-[10px] text-slate-500">
+                {business.paymentDetails.additionalInstructions}
+              </p>
+            )}
           </div>
-          <div className="text-[11px] text-slate-600">
-            {isKhmer ? 'ឈ្មោះម្ចាស់គណនី: ' : 'Account Name: '}
-            <span className="font-semibold text-slate-900">{business.paymentDetails.accountName}</span>
-          </div>
-          <div className="text-xs font-mono text-red-700 font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200 inline-block">
-            {business.paymentDetails.accountNumber}
-          </div>
-          {business.paymentDetails.bakongAccountId && (
-            <div className="text-[11px] text-slate-500 font-mono">
-              Bakong ID: {business.paymentDetails.bakongAccountId}
+
+          {business.paymentDetails.accountNumber && (
+            <div className="sm:text-right">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                {isKhmer ? 'លេខគណនី' : 'Account Number'}
+              </span>
+              <div className="text-xs font-mono text-red-700 font-bold bg-white px-3 py-1.5 rounded-lg border border-slate-200 inline-block">
+                {business.paymentDetails.accountNumber}
+              </div>
             </div>
           )}
         </div>
-
-        <KhqrBadge
-          bankName={business.paymentDetails.bankName}
-          accountName={business.paymentDetails.accountName}
-          accountNumber={business.paymentDetails.accountNumber}
-          bakongAccountId={business.paymentDetails.bakongAccountId}
-          customQrUrl={business.paymentDetails.khqrCodeUrl}
-          amount={isInvoice && invoice ? invoice.outstandingBalance : document.total}
-          currency={document.currency}
-          khrRate={document.khrExchangeRate}
-          compact
-        />
-      </div>
+      )}
 
       {/* Footer & Signature line */}
       <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-400 gap-2">
