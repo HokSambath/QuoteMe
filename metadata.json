@@ -1,0 +1,6 @@
+{
+  "name": "QuoteMe",
+  "description": "Quotation and invoice management platform for Cambodian creators, freelancers, and agencies with USD/KHR localization, ABA payment options, and client approval.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

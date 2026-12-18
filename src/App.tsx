@@ -1,0 +1,1117 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ViewMode,
+  Language,
+  CurrencyDisplayMode,
+  Quotation,
+  Invoice,
+  Client,
+  Service,
+  Business,
+  Payment,
+} from './types';
+import { db } from './services/db';
+
+// Navigation & Layout
+import { Navbar } from './components/common/Navbar';
+import { Sidebar } from './components/common/Sidebar';
+import { MobileNav } from './components/common/MobileNav';
+import { ToastContainer, ToastMessage } from './components/common/Toast';
+
+// 20 Core Application Views
+import { LandingPage } from './components/auth/LandingPage';
+import { LoginPage } from './components/auth/LoginPage';
+import { RegisterPage } from './components/auth/RegisterPage';
+import { OnboardingView } from './components/onboarding/OnboardingView';
+import { DashboardView } from './components/dashboard/DashboardView';
+import { QuoteList } from './components/quotes/QuoteList';
+import { QuoteEditor } from './components/quotes/QuoteEditor';
+import { InvoiceList } from './components/invoices/InvoiceList';
+import { InvoiceEditor } from './components/invoices/InvoiceEditor';
+import { DocumentPreview } from './components/documents/DocumentPreview';
+import { ClientList } from './components/clients/ClientList';
+import { ClientDetailsPage } from './components/clients/ClientDetailsPage';
+import { ServiceList } from './components/services/ServiceList';
+import { PaymentsView } from './components/payments/PaymentsView';
+import { TemplatesView } from './components/templates/TemplatesView';
+import { SettingsView } from './components/settings/SettingsView';
+import { BusinessProfileView } from './components/settings/BusinessProfileView';
+import { PublicQuoteView } from './components/quotes/PublicQuoteView';
+import { PublicInvoiceView } from './components/invoices/PublicInvoiceView';
+
+// Modals
+import { ClientModal } from './components/clients/ClientModal';
+import { ServiceModal } from './components/services/ServiceModal';
+import { RecordPaymentModal } from './components/invoices/RecordPaymentModal';
+import { DeveloperInfoModal } from './components/common/DeveloperInfoModal';
+
+export default function App() {
+  // Navigation State
+  const [currentView, setCurrentView] = useState<ViewMode>('dashboard');
+  const [lang, setLang] = useState<Language>('en');
+  const [currencyMode, setCurrencyMode] = useState<CurrencyDisplayMode>('DUAL');
+
+  // Database snapshot states
+  const [business, setBusiness] = useState<Business>(db.getBusinessProfile());
+  const [quotes, setQuotes] = useState<Quotation[]>(db.getQuotations());
+  const [invoices, setInvoices] = useState<Invoice[]>(db.getInvoices());
+  const [clients, setClients] = useState<Client[]>(db.getClients());
+  const [services, setServices] = useState<Service[]>(db.getServices());
+  const [payments, setPayments] = useState<Payment[]>(db.getPayments());
+  const [stats, setStats] = useState(db.getStats());
+
+  // Active item selections for edit/preview/details
+  const [selectedQuote, setSelectedQuote] = useState<Quotation | null>(null);
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [detailClient, setDetailClient] = useState<Client | null>(null);
+
+  // Public portals state
+  const [publicQuoteShareId, setPublicQuoteShareId] = useState<string | null>(null);
+  const [publicInvoiceId, setPublicInvoiceId] = useState<string | null>(null);
+
+  // Modals state
+  const [isClientModalOpen, setIsClientModalOpen] = useState(false);
+  const [editingClient, setEditingClient] = useState<Client | undefined>(undefined);
+  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+  const [editingService, setEditingService] = useState<Service | undefined>(undefined);
+  const [paymentInvoice, setPaymentInvoice] = useState<Invoice | null>(null);
+  const [paymentSelectorInvoices, setPaymentSelectorInvoices] = useState<Invoice[] | undefined>(undefined);
+  const [editingPayment, setEditingPayment] = useState<Payment | null>(null);
+  const [isDeveloperModalOpen, setIsDeveloperModalOpen] = useState(false);
+
+  // Toast notifications
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const showToast = useCallback(
+    (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+      const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [...prev, { id, type, message }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((item) => item.id !== id));
+      }, 3600);
+    },
+    []
+  );
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  // Refresh data from db service
+  const refreshData = () => {
+    setBusiness(db.getBusinessProfile());
+    setQuotes(db.getQuotations());
+    setInvoices(db.getInvoices());
+    setClients(db.getClients());
+    setServices(db.getServices());
+    setPayments(db.getPayments());
+    setStats(db.getStats());
+  };
+
+  // Subscribe to DB mutations
+  useEffect(() => {
+    const unsubscribe = db.subscribe(() => {
+      refreshData();
+    });
+    return unsubscribe;
+  }, []);
+
+  // Live resolved entities so edits & payments reflect immediately in active views
+  const activeQuote = selectedQuote
+    ? quotes.find((q) => q.id === selectedQuote.id) || selectedQuote
+    : null;
+  const activeInvoice = selectedInvoice
+    ? invoices.find((i) => i.id === selectedInvoice.id) || selectedInvoice
+    : null;
+  const activeDetailClient = detailClient
+    ? clients.find((c) => c.id === detailClient.id) || detailClient
+    : null;
+  const activePaymentInvoice = paymentInvoice
+    ? invoices.find((i) => i.id === paymentInvoice.id) || paymentInvoice
+    : null;
+
+  // Handle URL changes (for public sharing `/q/:id`, `#q/:id`, `/inv/:id`, `#inv/:id` & routing)
+  useEffect(() => {
+    const handleUrlChange = () => {
+      const pathname = window.location.pathname;
+      const hash = window.location.hash.replace('#', '');
+
+      // Check clean pathname routes first (Vercel SPA rewrites support /q/:token and /inv/:token)
+      if (pathname.startsWith('/q/')) {
+        const shareId = decodeURIComponent(pathname.replace('/q/', '').replace(/\/$/, ''));
+        if (shareId) {
+          setPublicQuoteShareId(shareId);
+          setPublicInvoiceId(null);
+          return;
+        }
+      } else if (pathname.startsWith('/inv/')) {
+        const invId = decodeURIComponent(pathname.replace('/inv/', '').replace(/\/$/, ''));
+        if (invId) {
+          setPublicInvoiceId(invId);
+          setPublicQuoteShareId(null);
+          return;
+        }
+      }
+
+      // Check hash fallback (#q/:token or #inv/:token)
+      if (hash.startsWith('q/')) {
+        const shareId = hash.replace('q/', '');
+        setPublicQuoteShareId(shareId);
+        setPublicInvoiceId(null);
+      } else if (hash.startsWith('inv/')) {
+        const invId = hash.replace('inv/', '');
+        setPublicInvoiceId(invId);
+        setPublicQuoteShareId(null);
+      } else if (hash) {
+        setCurrentView(hash as ViewMode);
+        setPublicQuoteShareId(null);
+        setPublicInvoiceId(null);
+      }
+    };
+
+    handleUrlChange();
+    window.addEventListener('hashchange', handleUrlChange);
+    window.addEventListener('popstate', handleUrlChange);
+    return () => {
+      window.removeEventListener('hashchange', handleUrlChange);
+      window.removeEventListener('popstate', handleUrlChange);
+    };
+  }, []);
+
+  // View navigation helper
+  const navigate = (view: ViewMode) => {
+    setCurrentView(view);
+    setPublicQuoteShareId(null);
+    setPublicInvoiceId(null);
+    if (window.location.pathname !== '/') {
+      window.history.replaceState({}, '', `/#${view}`);
+    } else {
+      window.location.hash = view;
+    }
+  };
+
+  // 1-Click Convert Quote to Invoice
+  const handleConvertToInvoice = (quoteId: string) => {
+    try {
+      const newInvoice = db.convertQuotationToInvoice(quoteId);
+      refreshData();
+      setSelectedInvoice(newInvoice);
+      setCurrentView('preview-invoice');
+      showToast(`Invoice ${newInvoice.invoiceNumber} ready!`, 'success');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to convert quotation.', 'error');
+    }
+  };
+
+  // Record Payment helper
+  const handleOpenRecordPayment = (invoice: Invoice) => {
+    setEditingPayment(null);
+    setPaymentSelectorInvoices(undefined);
+    setPaymentInvoice(invoice);
+  };
+
+  // Edit Payment helper
+  const handleOpenEditPayment = (payment: Payment) => {
+    const inv = invoices.find((i) => i.id === payment.invoiceId);
+    if (!inv) {
+      showToast('Linked invoice could not be found.', 'error');
+      return;
+    }
+    setPaymentSelectorInvoices(undefined);
+    setEditingPayment(payment);
+    setPaymentInvoice(inv);
+  };
+
+  // Delete Payment helper
+  const handleDeletePayment = (paymentId: string) => {
+    if (db.deletePayment(paymentId)) {
+      refreshData();
+      showToast('Payment deleted and invoice balance updated.', 'success');
+    }
+  };
+
+  // Open Client Approval Portal (/q/[token])
+  const handleOpenClientQuotePortal = (publicShareId: string) => {
+    setPublicQuoteShareId(publicShareId);
+    setPublicInvoiceId(null);
+    window.history.pushState({}, '', `/q/${encodeURIComponent(publicShareId)}`);
+  };
+
+  // Open Public Invoice View (/inv/[token])
+  const handleOpenPublicInvoicePortal = (invoiceIdOrShareId: string) => {
+    setPublicInvoiceId(invoiceIdOrShareId);
+    setPublicQuoteShareId(null);
+    window.history.pushState({}, '', `/inv/${encodeURIComponent(invoiceIdOrShareId)}`);
+  };
+
+  // Helper to retrieve client for document
+  const getClientForDoc = (clientId: string): Client => {
+    return (
+      clients.find((c) => c.id === clientId) || {
+        id: 'client_placeholder',
+        businessId: business.id,
+        name: 'Client Partner',
+        phone: '+855 12 345 678',
+        email: 'client@company.com.kh',
+        createdAt: '',
+      }
+    );
+  };
+
+  // ==========================================
+  // VIEW 19: PUBLIC CLIENT QUOTATION PORTAL
+  // ==========================================
+  if (publicQuoteShareId || currentView === 'public-quote') {
+    const token = (publicQuoteShareId || '').toLowerCase();
+    const publicQuote =
+      quotes.find(
+        (q) =>
+          q.publicShareId.toLowerCase() === token ||
+          q.id.toLowerCase() === token
+      ) ||
+      (!publicQuoteShareId ? activeQuote || quotes[0] : undefined);
+
+    if (!publicQuote) {
+      return (
+        <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-6 text-center">
+          <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-md max-w-md w-full">
+            <h2 className="text-xl font-bold text-slate-900 mb-2">Quotation Not Found</h2>
+            <p className="text-xs text-slate-500 mb-6">
+              The quotation link you accessed might be expired or invalid.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setPublicQuoteShareId(null);
+                navigate('dashboard');
+              }}
+              className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold cursor-pointer"
+            >
+              Go to Dashboard
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const publicClient: Client = getClientForDoc(publicQuote.clientId);
+
+    return (
+      <PublicQuoteView
+        quotation={publicQuote}
+        business={business}
+        client={publicClient}
+        onBackToApp={() => {
+          setPublicQuoteShareId(null);
+          navigate('quotes');
+        }}
+        onAcceptedOrDeclined={() => {
+          refreshData();
+        }}
+      />
+    );
+  }
+
+  // ==========================================
+  // VIEW 20: PUBLIC INVOICE VIEW
+  // ==========================================
+  if (publicInvoiceId || currentView === 'public-invoice') {
+    const token = (publicInvoiceId || '').toLowerCase();
+    const inv =
+      invoices.find(
+        (i) =>
+          i.publicShareId.toLowerCase() === token ||
+          i.id.toLowerCase() === token
+      ) ||
+      (!publicInvoiceId ? activeInvoice || invoices[0] : undefined);
+
+    if (!inv) {
+      return (
+        <div className="min-h-screen bg-slate-100 flex flex-col items-center justify-center p-6 text-center">
+          <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-md max-w-md w-full">
+            <h2 className="text-xl font-bold text-slate-900 mb-2">Invoice Not Found</h2>
+            <p className="text-xs text-slate-500 mb-6">
+              The requested invoice could not be loaded.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setPublicInvoiceId(null);
+                navigate('dashboard');
+              }}
+              className="px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold cursor-pointer"
+            >
+              Go to Dashboard
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const client = getClientForDoc(inv.clientId);
+
+    return (
+      <PublicInvoiceView
+        invoice={inv}
+        business={business}
+        client={client}
+        onBackToApp={() => {
+          setPublicInvoiceId(null);
+          navigate('invoices');
+        }}
+        onPaymentRecorded={() => {
+          refreshData();
+        }}
+      />
+    );
+  }
+
+  // ==========================================
+  // VIEW 1: LANDING PAGE
+  // ==========================================
+  if (currentView === 'landing') {
+    return (
+      <LandingPage
+        business={business}
+        lang={lang}
+        onGetStarted={() => navigate('register')}
+        onLogin={() => navigate('login')}
+        onExploreDemo={() => navigate('dashboard')}
+        onSelectLanguage={setLang}
+      />
+    );
+  }
+
+  // ==========================================
+  // VIEW 2: LOGIN PAGE
+  // ==========================================
+  if (currentView === 'login') {
+    return (
+      <LoginPage
+        lang={lang}
+        onLoginSuccess={() => {
+          navigate('dashboard');
+        }}
+        onNavigateRegister={() => navigate('register')}
+        onNavigateLanding={() => navigate('landing')}
+        onSelectLanguage={setLang}
+      />
+    );
+  }
+
+  // ==========================================
+  // VIEW 3: REGISTER PAGE
+  // ==========================================
+  if (currentView === 'register') {
+    return (
+      <RegisterPage
+        lang={lang}
+        onRegisterSuccess={(accountData) => {
+          db.updateBusinessProfile({
+            ownerName: accountData.name,
+            name: accountData.businessName,
+            email: accountData.email,
+            phone: accountData.phone,
+            defaultCurrency: accountData.currency,
+          });
+          refreshData();
+          navigate('onboarding');
+        }}
+        onNavigateLogin={() => navigate('login')}
+        onNavigateLanding={() => navigate('landing')}
+        onSelectLanguage={setLang}
+      />
+    );
+  }
+
+  // ==========================================
+  // VIEW 4: ONBOARDING WIZARD
+  // ==========================================
+  if (currentView === 'onboarding') {
+    return (
+      <OnboardingView
+        initialBusiness={business}
+        lang={lang}
+        onComplete={(updatedBusiness, selectedServices) => {
+          db.updateBusinessProfile(updatedBusiness);
+          selectedServices.forEach((srv) => {
+            if (srv.name && srv.defaultPrice) {
+              db.createService({
+                name: srv.name,
+                description: 'Pre-packaged creator deliverable',
+                defaultPrice: srv.defaultPrice,
+                currency: srv.currency || 'USD',
+                category: srv.category || 'Creator',
+              });
+            }
+          });
+          refreshData();
+          navigate('dashboard');
+        }}
+        onSkipToDashboard={() => navigate('dashboard')}
+      />
+    );
+  }
+
+  // ==========================================
+  // AUTHENTICATED APP WORKSPACE (VIEWS 5 - 18)
+  // ==========================================
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+      {/* Top Navigation */}
+      <Navbar
+        business={business}
+        currentView={currentView}
+        onNavigate={navigate}
+        lang={lang}
+        onLanguageChange={setLang}
+        currencyMode={currencyMode}
+        onCurrencyModeChange={setCurrencyMode}
+        onCreateQuote={() => {
+          setSelectedQuote(null);
+          setCurrentView('create-quote');
+        }}
+        onCreateInvoice={() => {
+          setSelectedInvoice(null);
+          setCurrentView('create-invoice');
+        }}
+        onOpenSettings={() => navigate('settings')}
+        onOpenDeveloperInfo={() => setIsDeveloperModalOpen(true)}
+      />
+
+      {/* Main Workspace Frame */}
+      <div className="flex-1 flex max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 gap-8">
+        {/* Left Desktop Sidebar */}
+        <Sidebar
+          currentView={currentView}
+          onNavigate={navigate}
+          lang={lang}
+          quotesCount={quotes.length}
+          invoicesCount={invoices.length}
+          clientsCount={clients.length}
+          servicesCount={services.length}
+          paymentsCount={payments.length}
+          onOpenDeveloperInfo={() => setIsDeveloperModalOpen(true)}
+        />
+
+        {/* Dynamic Main Workspace Content */}
+        <main className="flex-1 min-w-0 pb-16 md:pb-6">
+          {/* VIEW 5: DASHBOARD */}
+          {currentView === 'dashboard' && (
+            <DashboardView
+              stats={stats}
+              recentQuotes={quotes}
+              recentInvoices={invoices}
+              recentPayments={payments}
+              clients={clients}
+              business={business}
+              lang={lang}
+              onCreateQuote={() => {
+                setSelectedQuote(null);
+                setCurrentView('create-quote');
+              }}
+              onCreateInvoice={() => {
+                setSelectedInvoice(null);
+                setCurrentView('create-invoice');
+              }}
+              onAddClient={() => {
+                setEditingClient(undefined);
+                setIsClientModalOpen(true);
+              }}
+              onNavigateToQuotes={() => navigate('quotes')}
+              onNavigateToInvoices={() => navigate('invoices')}
+              onNavigateToPayments={() => navigate('payments')}
+              onPreviewQuote={(q) => {
+                setSelectedQuote(q);
+                setCurrentView('preview-quote');
+              }}
+              onPreviewInvoice={(inv) => {
+                setSelectedInvoice(inv);
+                setCurrentView('preview-invoice');
+              }}
+              onRecordPayment={handleOpenRecordPayment}
+            />
+          )}
+
+          {/* VIEW 6: QUOTES LIST */}
+          {currentView === 'quotes' && (
+            <QuoteList
+              quotations={quotes}
+              clients={clients}
+              business={business}
+              lang={lang}
+              onCreateQuote={() => {
+                setSelectedQuote(null);
+                setCurrentView('create-quote');
+              }}
+              onPreviewQuote={(q) => {
+                setSelectedQuote(q);
+                setCurrentView('preview-quote');
+              }}
+              onEditQuote={(q) => {
+                setSelectedQuote(q);
+                setCurrentView('edit-quote');
+              }}
+              onDuplicateQuote={(id) => {
+                const dup = db.duplicateQuotation(id);
+                refreshData();
+                if (dup) {
+                  setSelectedQuote(dup);
+                  setCurrentView('edit-quote');
+                  showToast(`Duplicated as ${dup.quoteNumber}`, 'success');
+                }
+              }}
+              onStatusChange={(id, status) => {
+                db.updateQuotationStatus(id, status);
+                refreshData();
+              }}
+              onDeleteQuote={(id) => {
+                db.deleteQuotation(id);
+                refreshData();
+                showToast('Quotation deleted.', 'info');
+              }}
+              onConvertToInvoice={handleConvertToInvoice}
+              onOpenClientPortal={handleOpenClientQuotePortal}
+              onNotify={showToast}
+            />
+          )}
+
+          {/* VIEW 7: CREATE QUOTE & EDIT QUOTE */}
+          {(currentView === 'create-quote' || currentView === 'edit-quote') && (
+            <QuoteEditor
+              key={activeQuote?.id || 'new-quote'}
+              initialQuote={currentView === 'edit-quote' ? activeQuote || undefined : undefined}
+              business={business}
+              clients={clients}
+              services={services}
+              lang={lang}
+              onSave={(savedQuote) => {
+                setSelectedQuote(savedQuote);
+                refreshData();
+                setCurrentView('preview-quote');
+                showToast(`Quotation ${savedQuote.quoteNumber} saved!`, 'success');
+              }}
+              onCancel={() => navigate('quotes')}
+              onQuickAddClient={() => {
+                setEditingClient(undefined);
+                setIsClientModalOpen(true);
+              }}
+            />
+          )}
+
+          {/* VIEW 8: QUOTE PREVIEW */}
+          {currentView === 'preview-quote' && (
+            activeQuote ? (
+              <DocumentPreview
+                document={activeQuote}
+                business={business}
+                client={getClientForDoc(activeQuote.clientId)}
+                isInvoice={false}
+                onBack={() => navigate('quotes')}
+                onEdit={() => {
+                  setSelectedQuote(activeQuote);
+                  setCurrentView('edit-quote');
+                }}
+                onDuplicate={() => {
+                  const dup = db.duplicateQuotation(activeQuote.id);
+                  refreshData();
+                  if (dup) {
+                    setSelectedQuote(dup);
+                    setCurrentView('edit-quote');
+                    showToast(`Duplicated as ${dup.quoteNumber}`, 'success');
+                  }
+                }}
+                onConvertToInvoice={handleConvertToInvoice}
+                onOpenClientPortal={handleOpenClientQuotePortal}
+                onTemplateChange={(tpl) => {
+                  const updated = db.updateQuotation(activeQuote.id, { templateStyle: tpl });
+                  setSelectedQuote(updated);
+                  refreshData();
+                }}
+                onNotify={showToast}
+                initialLang={lang}
+              />
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-xs text-slate-500 mb-4">No quote selected.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('quotes')}
+                  className="text-xs font-bold text-indigo-600 cursor-pointer"
+                >
+                  ← Back to Quotes
+                </button>
+              </div>
+            )
+          )}
+
+          {/* VIEW 9: INVOICES LIST */}
+          {currentView === 'invoices' && (
+            <InvoiceList
+              invoices={invoices}
+              clients={clients}
+              business={business}
+              lang={lang}
+              onCreateInvoice={() => {
+                setSelectedInvoice(null);
+                setCurrentView('create-invoice');
+              }}
+              onPreviewInvoice={(inv) => {
+                setSelectedInvoice(inv);
+                setCurrentView('preview-invoice');
+              }}
+              onEditInvoice={(inv) => {
+                setSelectedInvoice(inv);
+                setCurrentView('edit-invoice');
+              }}
+              onDeleteInvoice={(id) => {
+                db.deleteInvoice(id);
+                refreshData();
+                showToast('Invoice deleted.', 'info');
+              }}
+              onRecordPayment={handleOpenRecordPayment}
+              onOpenPublicInvoicePortal={handleOpenPublicInvoicePortal}
+              onNotify={showToast}
+            />
+          )}
+
+          {/* VIEW 10: CREATE INVOICE & EDIT INVOICE */}
+          {(currentView === 'create-invoice' || currentView === 'edit-invoice') && (
+            <InvoiceEditor
+              key={activeInvoice?.id || 'new-invoice'}
+              initialInvoice={currentView === 'edit-invoice' ? activeInvoice || undefined : undefined}
+              business={business}
+              clients={clients}
+              services={services}
+              lang={lang}
+              onSave={(savedInvoice) => {
+                setSelectedInvoice(savedInvoice);
+                refreshData();
+                setCurrentView('preview-invoice');
+                showToast(`Invoice ${savedInvoice.invoiceNumber} saved!`, 'success');
+              }}
+              onCancel={() => navigate('invoices')}
+              onQuickAddClient={() => {
+                setEditingClient(undefined);
+                setIsClientModalOpen(true);
+              }}
+            />
+          )}
+
+          {/* VIEW 11: INVOICE PREVIEW */}
+          {currentView === 'preview-invoice' && (
+            activeInvoice ? (
+              <DocumentPreview
+                document={activeInvoice}
+                business={business}
+                client={getClientForDoc(activeInvoice.clientId)}
+                isInvoice={true}
+                payments={payments.filter((p) => p.invoiceId === activeInvoice.id)}
+                onBack={() => navigate('invoices')}
+                onEdit={() => {
+                  setSelectedInvoice(activeInvoice);
+                  setCurrentView('edit-invoice');
+                }}
+                onRecordPayment={() => handleOpenRecordPayment(activeInvoice)}
+                onEditPayment={handleOpenEditPayment}
+                onDeletePayment={handleDeletePayment}
+                onOpenClientPortal={handleOpenPublicInvoicePortal}
+                onTemplateChange={(tpl) => {
+                  const updated = db.updateInvoice(activeInvoice.id, { templateStyle: tpl });
+                  setSelectedInvoice(updated);
+                  refreshData();
+                }}
+                onNotify={showToast}
+                initialLang={lang}
+              />
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-xs text-slate-500 mb-4">No invoice selected.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('invoices')}
+                  className="text-xs font-bold text-indigo-600 cursor-pointer"
+                >
+                  ← Back to Invoices
+                </button>
+              </div>
+            )
+          )}
+
+          {/* VIEW 12: CLIENTS LIST */}
+          {currentView === 'clients' && (
+            <ClientList
+              clients={clients}
+              business={business}
+              lang={lang}
+              onAddClient={() => {
+                setEditingClient(undefined);
+                setIsClientModalOpen(true);
+              }}
+              onEditClient={(client) => {
+                setEditingClient(client);
+                setIsClientModalOpen(true);
+              }}
+              onDeleteClient={(id) => {
+                db.deleteClient(id);
+                refreshData();
+                showToast('Client deleted.', 'info');
+              }}
+              onViewClientDetail={(client) => {
+                setDetailClient(client);
+                setCurrentView('client-details');
+              }}
+              onCreateQuoteForClient={(clientId) => {
+                const todayStr = new Date().toISOString().split('T')[0];
+                const validStr = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+                const draftQuote = db.createQuotation({
+                  clientId,
+                  quoteNumber: db.getNextQuotationNumber(),
+                  issueDate: todayStr,
+                  validUntil: validStr,
+                  items: [
+                    {
+                      id: `item_${Date.now()}`,
+                      name: '',
+                      quantity: 1,
+                      unitPrice: 0,
+                      amount: 0,
+                    },
+                  ],
+                  subtotal: 0,
+                  discount: 0,
+                  discountType: 'fixed',
+                  discountValue: 0,
+                  tax: 0,
+                  taxPercentage: 0,
+                  total: 0,
+                  currency: business.defaultCurrency,
+                  khrExchangeRate: business.khrExchangeRate,
+                  paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
+                  notes: 'Thank you for your business!',
+                  status: 'draft',
+                  templateStyle: business.defaultTemplate,
+                });
+                setSelectedQuote(draftQuote);
+                setCurrentView('edit-quote');
+              }}
+            />
+          )}
+
+          {/* VIEW 13: CLIENT DETAILS */}
+          {currentView === 'client-details' && (
+            activeDetailClient || clients[0] ? (
+              <ClientDetailsPage
+                client={activeDetailClient || clients[0]}
+                quotes={quotes.filter((q) => q.clientId === (activeDetailClient || clients[0]).id)}
+                invoices={invoices.filter((i) => i.clientId === (activeDetailClient || clients[0]).id)}
+                payments={payments.filter((p) => {
+                  const inv = invoices.find((i) => i.id === p.invoiceId);
+                  return inv && inv.clientId === (activeDetailClient || clients[0]).id;
+                })}
+                business={business}
+                lang={lang}
+                onBack={() => navigate('clients')}
+                onEditClient={(c) => {
+                  setEditingClient(c);
+                  setIsClientModalOpen(true);
+                }}
+                onCreateQuote={(clientId) => {
+                  const todayStr = new Date().toISOString().split('T')[0];
+                  const validStr = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+                  const draftQuote = db.createQuotation({
+                    clientId,
+                    quoteNumber: db.getNextQuotationNumber(),
+                    issueDate: todayStr,
+                    validUntil: validStr,
+                    items: [
+                      {
+                        id: `item_${Date.now()}`,
+                        name: '',
+                        quantity: 1,
+                        unitPrice: 0,
+                        amount: 0,
+                      },
+                    ],
+                    subtotal: 0,
+                    discount: 0,
+                    discountType: 'fixed',
+                    discountValue: 0,
+                    tax: 0,
+                    taxPercentage: 0,
+                    total: 0,
+                    currency: business.defaultCurrency,
+                    khrExchangeRate: business.khrExchangeRate,
+                    paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
+                    notes: 'Thank you for your business!',
+                    status: 'draft',
+                    templateStyle: business.defaultTemplate,
+                  });
+                  setSelectedQuote(draftQuote);
+                  setCurrentView('edit-quote');
+                }}
+                onCreateInvoice={(clientId) => {
+                  const todayStr = new Date().toISOString().split('T')[0];
+                  const dueStr = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+                  const draftInv = db.createInvoice({
+                    clientId,
+                    invoiceNumber: db.getNextInvoiceNumber(),
+                    issueDate: todayStr,
+                    dueDate: dueStr,
+                    items: [
+                      {
+                        id: `item_${Date.now()}`,
+                        name: '',
+                        quantity: 1,
+                        unitPrice: 0,
+                        amount: 0,
+                      },
+                    ],
+                    subtotal: 0,
+                    discount: 0,
+                    discountType: 'fixed',
+                    discountValue: 0,
+                    tax: 0,
+                    taxPercentage: 0,
+                    total: 0,
+                    currency: business.defaultCurrency,
+                    khrExchangeRate: business.khrExchangeRate,
+                    paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
+                    notes: 'Thank you for working with us!',
+                    status: 'unpaid',
+                    templateStyle: business.defaultTemplate,
+                  });
+                  setSelectedInvoice(draftInv);
+                  setCurrentView('edit-invoice');
+                }}
+                onPreviewQuote={(q) => {
+                  setSelectedQuote(q);
+                  setCurrentView('preview-quote');
+                }}
+                onPreviewInvoice={(inv) => {
+                  setSelectedInvoice(inv);
+                  setCurrentView('preview-invoice');
+                }}
+                onRecordPayment={handleOpenRecordPayment}
+              />
+            ) : (
+              <div className="text-center py-12">
+                <p className="text-xs text-slate-500 mb-4">No clients available.</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('clients')}
+                  className="text-xs font-bold text-indigo-600 cursor-pointer"
+                >
+                  ← Go to Clients
+                </button>
+              </div>
+            )
+          )}
+
+          {/* VIEW 14: SERVICES */}
+          {currentView === 'services' && (
+            <ServiceList
+              services={services}
+              business={business}
+              lang={lang}
+              onAddService={() => {
+                setEditingService(undefined);
+                setIsServiceModalOpen(true);
+              }}
+              onEditService={(service) => {
+                setEditingService(service);
+                setIsServiceModalOpen(true);
+              }}
+              onDeleteService={(id) => {
+                db.deleteService(id);
+                refreshData();
+                showToast('Service package deleted.', 'info');
+              }}
+              onAddToQuote={(service) => {
+                const defaultClient = clients[0];
+                if (!defaultClient) {
+                  showToast('Create a client first before starting a quote.', 'info');
+                  setEditingClient(undefined);
+                  setIsClientModalOpen(true);
+                  return;
+                }
+                const todayStr = new Date().toISOString().split('T')[0];
+                const validStr = new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0];
+                const draftQuote = db.createQuotation({
+                  clientId: defaultClient.id,
+                  quoteNumber: db.getNextQuotationNumber(),
+                  issueDate: todayStr,
+                  validUntil: validStr,
+                  items: [
+                    {
+                      id: `item_${Date.now()}`,
+                      serviceId: service.id,
+                      name: service.name,
+                      description: service.description || '',
+                      quantity: 1,
+                      unitPrice: service.defaultPrice,
+                      amount: service.defaultPrice,
+                    },
+                  ],
+                  subtotal: service.defaultPrice,
+                  discount: 0,
+                  discountType: 'fixed',
+                  discountValue: 0,
+                  tax: 0,
+                  taxPercentage: 0,
+                  total: service.defaultPrice,
+                  currency: business.defaultCurrency,
+                  khrExchangeRate: business.khrExchangeRate,
+                  paymentTerms: business.defaultPaymentTerms || 'Payment via ABA Bank',
+                  notes: 'Thank you for your business!',
+                  status: 'draft',
+                  templateStyle: business.defaultTemplate,
+                });
+                setSelectedQuote(draftQuote);
+                setCurrentView('edit-quote');
+                showToast(`Added "${service.name}" to new draft quote.`, 'success');
+              }}
+            />
+          )}
+
+          {/* VIEW 15: PAYMENTS */}
+          {currentView === 'payments' && (
+            <PaymentsView
+              payments={payments}
+              invoices={invoices}
+              clients={clients}
+              business={business}
+              lang={lang}
+              onRecordPayment={() => {
+                const unpaidInvoices = invoices.filter((i) => i.outstandingBalance > 0);
+                if (unpaidInvoices.length > 0) {
+                  setEditingPayment(null);
+                  setPaymentSelectorInvoices(unpaidInvoices);
+                  setPaymentInvoice(unpaidInvoices[0]);
+                } else {
+                  showToast('All current invoices are already fully paid!', 'info');
+                }
+              }}
+              onEditPayment={handleOpenEditPayment}
+              onDeletePayment={handleDeletePayment}
+              onViewInvoice={(inv) => {
+                setSelectedInvoice(inv);
+                setCurrentView('preview-invoice');
+              }}
+            />
+          )}
+
+          {/* VIEW 16: TEMPLATES */}
+          {currentView === 'templates' && (
+            <TemplatesView
+              business={business}
+              lang={lang}
+              onUpdateBusiness={(updates) => {
+                db.updateBusinessProfile(updates);
+                refreshData();
+                showToast('Default template updated!', 'success');
+              }}
+            />
+          )}
+
+          {/* VIEW 17: SETTINGS */}
+          {currentView === 'settings' && (
+            <SettingsView
+              business={business}
+              lang={lang}
+              onUpdateBusiness={(updated) => {
+                db.updateBusinessProfile(updated);
+                refreshData();
+                showToast('Settings saved!', 'success');
+              }}
+              onResetData={() => {
+                db.resetToSeedData();
+                refreshData();
+                showToast('Demo data restored cleanly.', 'info');
+              }}
+            />
+          )}
+
+          {/* VIEW 18: BUSINESS PROFILE */}
+          {currentView === 'business-profile' && (
+            <BusinessProfileView
+              business={business}
+              lang={lang}
+              onUpdateBusiness={(updated) => {
+                db.updateBusinessProfile(updated);
+                refreshData();
+                showToast('Business profile saved!', 'success');
+              }}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Navigation */}
+      <MobileNav
+        currentView={currentView}
+        onNavigate={navigate}
+        lang={lang}
+      />
+
+      {/* Global Modals */}
+      <ClientModal
+        isOpen={isClientModalOpen}
+        onClose={() => {
+          setIsClientModalOpen(false);
+          setEditingClient(undefined);
+        }}
+        client={editingClient}
+        lang={lang}
+        onSaved={(savedClient) => {
+          refreshData();
+          showToast(`Client "${savedClient.name}" saved!`, 'success');
+        }}
+      />
+
+      <ServiceModal
+        isOpen={isServiceModalOpen}
+        onClose={() => {
+          setIsServiceModalOpen(false);
+          setEditingService(undefined);
+        }}
+        service={editingService}
+        business={business}
+        lang={lang}
+        onSaved={(savedService) => {
+          refreshData();
+          showToast(`Service "${savedService.name}" saved!`, 'success');
+        }}
+      />
+
+      <RecordPaymentModal
+        isOpen={!!activePaymentInvoice}
+        onClose={() => {
+          setPaymentInvoice(null);
+          setEditingPayment(null);
+          setPaymentSelectorInvoices(undefined);
+        }}
+        invoice={activePaymentInvoice}
+        availableInvoices={paymentSelectorInvoices}
+        editingPayment={editingPayment}
+        business={business}
+        lang={lang}
+        onSelectInvoice={(picked) => setPaymentInvoice(picked)}
+        onPaymentRecorded={() => {
+          refreshData();
+          showToast(
+            editingPayment ? 'Payment updated!' : 'Payment recorded!',
+            'success'
+          );
+        }}
+      />
+
+      <DeveloperInfoModal
+        isOpen={isDeveloperModalOpen}
+        onClose={() => setIsDeveloperModalOpen(false)}
+      />
+
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+    </div>
+  );
+}
